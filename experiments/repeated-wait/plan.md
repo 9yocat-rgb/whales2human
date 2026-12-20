@@ -231,3 +231,25 @@ geometry and clock, ≤20 ms span in four offsets, then ±20 ms at
 later marks with the same displaced comparisons. Use the primary
 bottom peaks. This wider search admits chance matches. Report
 ambiguous starts and do not resolve them from subsequent agreement.
+
+### Local direction check after the fourth buoy
+
+On buoy A only one train had a single starting quartet. All three
+subsequent clicks matched one peak each. The other train had three
+possible starts. No bottom channel aligned a quartet. Keep those
+failures. Source assignment remains the main uncertainty.
+
+For a separate retrospective check on the **same 15 marks**, use
+the three smaller hydrophones next to each of B, C and D Top,
+unseen in either test. Use S09 seconds 1573–1582 of the 21:55:13
+recording, 100 kHz. First require a match to each Top channel in
+S87M by correlation over the run (≥.95, maximum within one sample
+of #87's alignment when scanning ±1 ms). Then apply the existing
+[local lag check](../lead_local.py) from #87. Require absolute
+correlation ≥.60 and .04 lead over competing lags ≥60 μs away
+on all 45 local matches per buoy. Require ≤60 μs spread along
+each path per channel and ≥100 μs difference of path medians on
+at least one channel. Report failures per buoy. No loose version
+or reassignment after seeing the results. At the time of this
+decision, the first 14 transfer dates gave only six prefixes and
+four scores. This check is confined to the marked development run.
