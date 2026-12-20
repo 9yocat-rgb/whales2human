@@ -133,3 +133,32 @@ column, and a depth sample changes at a half column. Both boundaries
 are multiples of 60/239 seconds modulo a minute. Check the 239
 boundaries (round depth column ties to even) and 239 midpoints. Keep
 the whole-second results and distinguish ties from open intervals.
+
+## Another depth record, same encounter
+
+2026-12-21. After finishing the grid check (maximum +55/57 m),
+I saw [#344](https://github.com/DenisSergeevitch/whales2human/pull/344)
+by @vezmenov. Its range test asks which recipient follows a source.
+Here keep choosing between two sources for one recipient. Can the
+coarse depth curve explain the result? I have read their alignment
+and outcomes and inspected the LATTE appendix, legend, Table 1 and
+PDF drawing format. No T-334 scores using those depths yet.
+
+- Use Marques and Thomas, [LATTE V2](https://hdl.handle.net/10023/7720),
+  pp. 377–382, SHA-256
+  `764f42ccabc5e98badad5d228d0218704b97c6f7f75de16ca23ab0a7522da963`.
+  Extract only Fig. 1 depth points at the 3 s steps. Require Table 1
+  counts and medians within 1 m. No interpolation. Fix #344's match
+  top/mid/low = B/C/A and local seconds = LATTE + 37732. Check its
+  clock fit period (11:15–13:15) and later interval (13:16–15:30)
+  separately. Require ≥100 matches and <25 m mean absolute difference
+  per panel in both, plus ≥10 m advantage in the later mean across
+  panels over #344's runner-up C/B/A + 37723. Stop here if any miss.
+- Replace **all** depths at once. Keep SWSS symbol times and original
+  readable coverage, and reapply the frozen rule. Report the full
+  grid at zero, common eligible cases, and cases starting at t−2
+  at or after 13:16 to exclude the clock fit. Retain the movement
+  guard and panel breakdown. Show every 3 s grid origin in a minute
+  and separately shift the LATTE clock by ±30 s at origin zero.
+  No bias subtraction, new onset selection or fitted forecasts.
+  Exploratory sensitivity, no extra date or change to the verdict.
