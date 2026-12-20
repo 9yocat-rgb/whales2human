@@ -108,3 +108,18 @@ Use only the original 31/37 reading for these exploratory checks.
 - Compare detected columns and occupied minutes with counts implied
   by the printed rates over each plotted span, cutting at 736 and
   860 and including the last sampled minute. Only a scale check.
+
+## Can the bin boundary alone matter?
+
+After [the extra checks](https://github.com/9yocat-rgb/whales2human/commit/e183a5925e515148dd19fda47f7400ae924f07e6),
+moving all marks left or right one pixel gave −0.42373 or −0.39831 m.
+Two individual changes could erase the original gain. These checks
+move marks relative to depth. The actual figure uses one clock.
+
+One last sensitivity on these same examples, with no change to the
+decision. Leave the marks exactly where printed. Use each integer
+second from 0 to 59 as the origin of the one-minute grid on **all**
+panels, both for depth sampling and assigning marks. Keep the two
+minute horizon and buffer, 31-pixel threshold, original calibration
+and nearest-column depth reading. Report every result, coverage and
+how many gains change sign. No selecting a best clock.
