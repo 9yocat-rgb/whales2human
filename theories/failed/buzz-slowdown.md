@@ -78,6 +78,13 @@ were 12 occasions when A had just ended. B ended within the next five
 seconds twice. July 1's hit tied its controls. July 5's produced the
 only favorable contrast on either pair.
 
+The two studies can score the same B buzz differently. Take
+`182b_82`, which lasted 14.2 s. We used the earlier `182a_72` to
+forecast at age five and B continued past ten. T-246 used `182a_74`
+at age ten and B ended by fifteen. For `186b_247` both studies
+forecast at five. Our earlier cue from `186a_182` lowered the
+probability from .486 to .478 and B ended at 7.7 s.
+
 | A → B, 2017 | Last A detection to last B detection | A onset to B marked end | Estimated direct travel |
 | --- | ---: | ---: | ---: |
 | 182a_74 → 182b_82 | 8.91 s | 23.4 s | 41.16 s |

@@ -139,8 +139,8 @@ missing movement. No ties. Missing A means no qualifying annotation.
 | 182 | 64 | 5 | 10 / 4 / 1 | 60 | 2 / 2 / 0 | 12 / 82 | 43 |
 | 186 | 63 | 75 | 22 / 8 / 0 | 154 | 11 / 8 / 0 | 82 / 125 | 58 |
 
-One A supports up to 13, 6 and 11 predictions respectively. Both roles
-include 88, 24 and 37 of the same marks. There are just
+One A supports up to 13, 6 and 11 predictions respectively. The number
+of marks used as both A and B is 88, 24 and 37. There are just
 **two test deployments**, both previously studied. Treating clicks or
 forecasts as independent trials would understate uncertainty.
 
