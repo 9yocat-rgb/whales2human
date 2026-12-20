@@ -116,3 +116,47 @@ common uniform per donor. These are calibration illustrations, not
 estimated field probabilities. Check exposure overlap using S101T
 Table 3.8, and show results before each first no-sonar approach.
 Use the same fitted probabilities. No change to the primary test.
+
+## Reserved evaluation and next challenges
+
+[Local freeze](https://github.com/9yocat-rgb/whales2human/commit/638f4a6b9b2e8f18935ff843f66bb1519f6a7d27)
+preceded the one evaluation of both 2017 pairs. The push needed
+a retry. Treat both dates as used. The second implementation
+independently recovered all 428 training and test rows. July 1
+loss rose .494935415 → .497616668 on 82 decisions. July 5 fell
+.547721649 → .529248760 on 125. Both cleared support. The gain
+failed on July 1 and 1,210 of 1,999 shifts matched or beat the
+equal-pair saving. Retire this rule. The refined phase relation
+held on 575/575 unambiguous exact starts vs 119 rotated. The
+original millisecond formula held on 574/574 with the second bin.
+
+All 12 positive T-246 decisions in 2017 were too early for A's
+last detection under the stated assumptions. They include two
+hits, one discordant comparison. I saw ten uses of a differing
+2017 duration in the new forecast and no missing onset links.
+The following are **post hoc**, to challenge the timing and the
+favorable July 5 result. No new forecast or test dates.
+
+* Check both labels at matched starts. Count changed targets,
+  exclude conflicts, field sessions and B marks without later
+  detections. Check each July 2017 T-246 hit via a second time
+  join and distance formula. Compare the latest available B-side
+  position evidence with S148M and check clocks using marked
+  starts per minute. See also [#401](https://github.com/DenisSergeevitch/whales2human/pull/401),
+  a separate audit of proximity on the same Norwegian tags.
+* Could a different relative clock rescue the timing? T-246
+  requires A active at t−5 and B ending by t+5. Even changing
+  the clock cannot put ten seconds between those annotated ends
+  and retain a hit. Try **every** ordered combination of A marks
+  and B marks longer than five seconds on opposite tags per date,
+  including out-of-window combinations. Give sound ten seconds,
+  plus the gap between the last A detection and A end, plus the
+  original stress allowances. Also try sending at A onset.
+  Report unresolved and compatible pairs separately. Hold each
+  mark's own duration and estimated start position fixed.
+* Enumerate all within-caller rotations by direction, preserving
+  repeated use. Compare with replacing A's x by that caller's
+  mean over distinct selected marks (hindsight, no claim of
+  forecastability). Check who contributed the actual slowdowns,
+  how signs split by recipient and whether the effect survives
+  the above exclusions. Never revise the decision threshold.
