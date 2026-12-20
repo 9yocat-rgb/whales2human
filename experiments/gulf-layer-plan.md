@@ -165,7 +165,7 @@ PDF drawing format. No T-334 scores using those depths yet.
 
 ### The full record failed its count check
 
-[First read](https://github.com/9yocat-rgb/whales2human/commit/d98846b)
+[First read](https://github.com/9yocat-rgb/whales2human/commit/d98846b9651b1f35b1a276db179d9596172abb3f)
 stopped before the clock comparison or any LATTE forecasts. A and B
 matched Table 1 but C had 13,743 plotted points vs 13,748 expected.
 The paper reports a maximum of 833 m. Five gaps at seconds

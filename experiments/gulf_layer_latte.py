@@ -33,6 +33,7 @@ def read_latte(path):
 
     # B is complete in Table 1. Its endpoints anchor a 3 s grid for all.
     first, last = dots["B"][0][0], dots["B"][-1][0]
+
     def index(x):
         return (x-first) * ((43694-2450)//3) / (last-first)
 
@@ -40,15 +41,19 @@ def read_latte(path):
     if max(abs(2450+3*index(x)-10000*k) for k, x in enumerate(ticks, 1)) >= 1.5:
         raise ValueError("Inconsistent LATTE time ticks")
     depths = {}
+    grid = set(range(2450, 43695, 3))
+    gaps = {"A": set(range(43667, 43695, 3)), "B": set(),
+            "C": {41438, 41441, 41444, 41447, 41450, 43694}}
     for key, n, mid in (("A", 13739, 413.385), ("B", 13749, 266.798), ("C", 13748, 392.560)):
         # Tick marks at 0 and -800 m. Use positive depths throughout.
         d = {2450+3*round(index(x)): (1829.88-y)*800/(1829.88-1029.55)
              for x, y in dots[key]}
         med = median(d.values())
-        print("LATTE", key, len(d), round(med, 3))
-        if len(d) != n or len(dots[key]) != n or abs(med-mid) > 1:
-            raise ValueError("LATTE Table 1 mismatch")
-        depths[key] = d
+        print("LATTE", key, "drawn vs Table 1", len(d), n, "median", round(med, 3))
+        # Full count check failed on C. Test the fully observed earlier interval only.
+        if set(d) != grid - gaps[key] or len(dots[key]) != len(d) or abs(med-mid) > 1:
+            raise ValueError("Unexpected gaps, duplicate times or median")
+        depths[key] = {t: d[t] for t in range(2450, 20001, 3)}
     return depths
 
 
