@@ -123,3 +123,13 @@ panels, both for depth sampling and assigning marks. Keep the two
 minute horizon and buffer, 31-pixel threshold, original calibration
 and nearest-column depth reading. Report every result, coverage and
 how many gains change sign. No selecting a best clock.
+
+**Completeness check after the whole seconds.** The 60 origins ranged
+from −1.87719 to +0.82456 m. No whole second reached 1 m. Could a
+fraction of a second between them do so? Test the exact same grid
+sensitivity at every possible discontinuity and once inside each gap.
+One pixel spans 4800/239 seconds. A mark changes bin at an integer
+column, and a depth sample changes at a half column. Both boundaries
+are multiples of 60/239 seconds modulo a minute. Check the 239
+boundaries (round depth column ties to even) and 239 midpoints. Keep
+the whole-second results and distinguish ties from open intervals.
