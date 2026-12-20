@@ -162,3 +162,25 @@ PDF drawing format. No T-334 scores using those depths yet.
   and separately shift the LATTE clock by ±30 s at origin zero.
   No bias subtraction, new onset selection or fitted forecasts.
   Exploratory sensitivity, no extra date or change to the verdict.
+
+### The full record failed its count check
+
+[First read](https://github.com/9yocat-rgb/whales2human/commit/d98846b)
+stopped before the clock comparison or any LATTE forecasts. A and B
+matched Table 1 but C had 13,743 plotted points vs 13,748 expected.
+The paper reports a maximum of 833 m. Five gaps at seconds
+41438–41450 lie between depths of about 828 and 829 m near the
+edge of the panel. Clipping is plausible. This also matches the
+discrepancy reported by [#344](https://github.com/DenisSergeevitch/whales2human/pull/344).
+The complete-record check stays failed.
+
+**Revised check before scoring.** Test only the earlier interval
+covering the SWSS plot. Require *every* 3 s point on *every* tag
+from the first sample (2450) through 20000 s, beyond the last
+possible SWSS reading even with clock shifts. Require the exact
+observed gap pattern over the full chart (A missing its final ten,
+B complete, C missing the five above and the final point), unique
+mapping, the same median and clock limits, and no use of inferred
+points. Abstain outside the common clock span. This decision uses
+the gap locations and plot geometry. No forecast errors examined
+for this substitution. Leave the SWSS analysis untouched.
