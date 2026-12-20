@@ -160,3 +160,27 @@ favorable July 5 result. No new forecast or test dates.
   forecastability). Check who contributed the actual slowdowns,
   how signs split by recipient and whether the effect survives
   the above exclusions. Never revise the decision threshold.
+
+## After the all-combinations check
+
+The exact rotation comparison gave 233,253/381,150 as good or better.
+Among all pairs, including noncontemporaneous ones, 4,307 on July 1
+and 414 on July 5 could not be excluded using the last A detection.
+Missing positions left another 453 and 2,585 unresolved. So the
+ten-second bound alone does not reject all possible pairings. Ten
+forecasts used three marks with conflicting durations.
+
+Two final retrospective checks, without changing forecasts.
+
+* For each possible T-246 hit take the sole 5 s grid point on B
+  with the end in (t,t+5]. Solve for the closest relative shift
+  that makes A active at t−5 and ended by t−2 and still permits
+  arrival by B's end. Allow a full minute either way, as a stress
+  case motivated by the resolution of the S148M check. Count
+  compatible, excluded and unresolved pairings. Let each pair
+  shift separately and ignore absolute coverage, both generous.
+  Keep positions tied to individual marks, as in the previous check.
+* Identify any additional bouts inside disputed S101B marks in
+  S299R. Report sensitivity using last detected clicks in place of
+  B end labels on the same recorded predictions where still at risk.
+  Check the unrounded phase count independently in decimal arithmetic.
