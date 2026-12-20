@@ -1,5 +1,6 @@
 """T-334. Post-score challenges on the same plot. No tuning or fitting."""
 from collections import Counter, defaultdict
+from fractions import Fraction
 from itertools import combinations, product
 from math import isfinite
 from pathlib import Path
@@ -11,9 +12,9 @@ from gulf_layer import NAMES, PANELS, gulf_panels, minute, opportunities, summar
 from trio_choice import gulf_pixels, sample_gulf
 
 
-def origins(path):
-    pixels = list(gulf_pixels(path))
-    for second in range(60):
+def origins(pixels, label, seconds):
+    gains = []
+    for second in seconds:
         z, flags = [], Counter()
         for j, (_, data, _, minutes) in enumerate(sample_gulf(pixels, second)):
             z.append({t: d for d, _, t in data.values()})
@@ -23,9 +24,13 @@ def origins(path):
         rows = [r for m, qs in trials.items() for q in qs
                 if q.informative and (r := q.choose(flags[m]))]
         counts = Counter(r.trial.b for r in rows)
-        print("grid", second, len(rows), *(counts[b] for b in PANELS),
+        gain = mean(r.gain for r in rows)
+        gains.append(gain)
+        print(label, second, len(rows), *(counts[b] for b in PANELS),
               *(round(mean(r.errors()[i] for r in rows), 5) for i in (0, 1, 2)),
-              round(mean(r.gain for r in rows), 5))
+              round(gain, 5))
+    print("range", label, min(gains), max(gains), "positive, zero, negative",
+          sum(g > 0 for g in gains), gains.count(0), sum(g < 0 for g in gains))
 
 
 def timing(trials, points):
@@ -117,7 +122,12 @@ def main(path):
     rotations(rows, flags)
     timing(trials, points)
     print("grid second n top mid low motion shared cue gain")
-    origins(path)
+    pixels = list(gulf_pixels(path))
+    origins(pixels, "grid", range(60))
+    # Half a column spans 2400/239 seconds. Modulo 60 seconds every
+    # mark crossing or change of nearest column is a multiple of 60/239.
+    origins(pixels, "boundary", (Fraction(60*k, 239) for k in range(239)))
+    origins(pixels, "interior", (Fraction(60*k+30, 239) for k in range(239)))
 
 
 if __name__ == "__main__":

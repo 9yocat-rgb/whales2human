@@ -186,11 +186,14 @@ def gulf_pixels(path, threshold=31):
 
 def sample_gulf(pixels, second=0):
     """Apply one grid origin to marks and depths on all three panels."""
+    # 717 columns in 240 minutes = 4800/239 seconds per column.
+    # Keep marks on a bin boundary in the later bin, even for fractional origins.
+    s, d = second.numerator, second.denominator
     for name, depth, cols in pixels:
-        minute = set(660+((cols-249)*14400-second*717)//(717*60))
+        minute = set(660+((cols-249)*4800*d-s*239)//(239*60*d))
         rows = {}
         for t in range(600, 960):
-            x = round(249+((t-660)*60+second)*717/14400)
+            x = round(249+((t-660)*60+second)*239/4800)
             if x in depth:
                 rows[t*60+second] = depth[x], int(t in minute), t
         yield name, rows, cols, minute

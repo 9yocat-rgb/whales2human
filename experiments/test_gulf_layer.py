@@ -1,5 +1,6 @@
 """Small exhaustive checks for T-334. No field data."""
 from collections import Counter
+from fractions import Fraction
 from itertools import product
 from pathlib import Path
 import sys
@@ -51,6 +52,15 @@ class Check(unittest.TestCase):
         _, rows, _, minutes = next(sample_gulf(pixels, 20))
         self.assertEqual(minutes, {659})
         self.assertEqual(rows[660*60+20], (24, 0, 660))
+
+    def test_fractional_origin(self):
+        pixels = [("top", {249: 20, 250: 24, 251: 28}, np.array([250]))]
+        # Both depth ties at x=249.5 and 250.5 go to the even column.
+        for numerator in (2400, 4800, 7200):
+            s = Fraction(numerator, 239)
+            _, rows, _, minutes = next(sample_gulf(pixels, s))
+            self.assertEqual(rows[660*60+s][0], 24)
+            self.assertEqual(minutes, {660} if numerator <= 4800 else {659})
 
     def test_timing(self):
         z = [{t: 100 + 20*j + (t*13 + j*7) % 35 for t in range(656, 669)}
