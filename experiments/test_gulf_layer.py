@@ -7,6 +7,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gulf_layer as g
+from trio_choice import sample_gulf
+import numpy as np
 
 
 def brute_force(z, columns):
@@ -39,6 +41,17 @@ def brute_force(z, columns):
 
 
 class Check(unittest.TestCase):
+    def test_grid(self):
+        # A mark exactly at 11:00 starts a new bin. Delaying the grid by
+        # 20 seconds moves that mark back one bin and samples the next column.
+        pixels = [("top", {249: 20, 250: 24}, np.array([249]))]
+        _, rows, _, minutes = next(sample_gulf(pixels))
+        self.assertEqual(minutes, {660})
+        self.assertEqual(rows[660*60], (20, 1, 660))
+        _, rows, _, minutes = next(sample_gulf(pixels, 20))
+        self.assertEqual(minutes, {659})
+        self.assertEqual(rows[660*60+20], (24, 0, 660))
+
     def test_timing(self):
         z = [{t: 100 + 20*j + (t*13 + j*7) % 35 for t in range(656, 669)}
              for j in range(3)]

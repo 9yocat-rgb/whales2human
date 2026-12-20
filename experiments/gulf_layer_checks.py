@@ -8,6 +8,24 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gulf_layer import NAMES, PANELS, gulf_panels, minute, opportunities, summary
+from trio_choice import gulf_pixels, sample_gulf
+
+
+def origins(path):
+    pixels = list(gulf_pixels(path))
+    for second in range(60):
+        z, flags = [], Counter()
+        for j, (_, data, _, minutes) in enumerate(sample_gulf(pixels, second)):
+            z.append({t: d for d, _, t in data.values()})
+            for m in minutes:
+                flags[int(m)] |= 1 << j
+        trials, _ = opportunities(z)
+        rows = [r for m, qs in trials.items() for q in qs
+                if q.informative and (r := q.choose(flags[m]))]
+        counts = Counter(r.trial.b for r in rows)
+        print("grid", second, len(rows), *(counts[b] for b in PANELS),
+              *(round(mean(r.errors()[i] for r in rows), 5) for i in (0, 1, 2)),
+              round(mean(r.gain for r in rows), 5))
 
 
 def timing(trials, points):
@@ -98,6 +116,8 @@ def main(path):
     summary("no B symbol", [r for r in rows if not flags[r.trial.t-2] & (1 << r.trial.b)])
     rotations(rows, flags)
     timing(trials, points)
+    print("grid second n top mid low motion shared cue gain")
+    origins(path)
 
 
 if __name__ == "__main__":

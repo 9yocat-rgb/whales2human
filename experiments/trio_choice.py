@@ -153,8 +153,8 @@ def evaluate(tags, shift=0, guard=False):
         rotation_audit(tags, groups)
 
 
-def gulf_panels(path, threshold=31):
-    """Keep the original symbol columns available for timing checks."""
+def gulf_pixels(path, threshold=31):
+    """Keep the original depth and symbol columns available for timing checks."""
     if path.suffix.lower() == ".pdf":
         page = PdfReader(path).pages[127]
         data = page["/Resources"]["/XObject"]["/Im12"].get_data()
@@ -177,15 +177,27 @@ def gulf_panels(path, threshold=31):
                                       ("low", 600, 278, 1082)):
         band = hits[origin+14:origin+179, left-7:right-6]
         cols = np.flatnonzero(band.max(axis=0) >= threshold)+left
-        minute = set(660+((cols-249)*240)//717)
+        depth = {}
+        for x in range(left, right+1):
+            dark = np.flatnonzero(trace[origin-2:origin+185, x])
+            depth[x] = float(4*(np.median(dark)-2)) if dark.size else float("nan")
+        yield name, depth, cols
+
+
+def sample_gulf(pixels, second=0):
+    """Apply one grid origin to marks and depths on all three panels."""
+    for name, depth, cols in pixels:
+        minute = set(660+((cols-249)*14400-second*717)//(717*60))
         rows = {}
         for t in range(600, 960):
-            x = round(249+(t-660)*717/240)
-            if left <= x <= right:
-                dark = np.flatnonzero(trace[origin-2:origin+185, x])
-                z = 4*(np.median(dark)-2) if dark.size else float("nan")
-                rows[t*60] = float(z), int(t in minute), t
+            x = round(249+((t-660)*60+second)*717/14400)
+            if x in depth:
+                rows[t*60+second] = depth[x], int(t in minute), t
         yield name, rows, cols, minute
+
+
+def gulf_panels(path, threshold=31):
+    return sample_gulf(gulf_pixels(path, threshold))
 
 
 def gulf(path, threshold=31):
