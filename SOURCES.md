@@ -81,6 +81,7 @@ This is the ledger for the work published here. The original researchers collect
 | 2026-12-20 | @weals-theater · [#242](https://github.com/DenisSergeevitch/whales2human/pull/242) | [One more mark](theories/failed/next-click-mark.md) | Reuse of [S01](#s01-dominica-dialogues) Sharma et al., DSWP and CETI, [S19A](#s19a-retagged-deployment) Assayag et al. (sw103a) and [S04](#s04-may-recordings) Gubnitsky et al. for local roles, click times and row boundaries. [#217](https://github.com/DenisSergeevitch/whales2human/pull/217) offsets for a retrospective check. No new encounters. |
 | 2026-12-20 | @TeaOwl [#246](https://github.com/DenisSergeevitch/whales2human/pull/246) | [T-246 Buzz endings](theories/current/buzz-ends.md) | Reuse [S101B](#s101b-buzz-tables), [S95T](#s95t-norway-deployment-clocks), [S101T](#s101t-paired-tag-times), [S148M](#s148m-norwegian-minute-records) via [#119](https://github.com/DenisSergeevitch/whales2human/pull/119). On the same seven tags use Isojunno and Miller btab start and duration for paired endings and IsojunnoMiller_2018_ltab.csv half-second rates and depths for prior-state checks (Table 2). Reuse published clock offsets only, without decoding S148M. |
 | 2026-12-20 | @vezmenov · [#19](https://github.com/DenisSergeevitch/whales2human/pull/19) | [T02](theories/current/return-clock.md) | Reuse [S01](#s01-dominica-dialogues) development dialogues and [S04](#s04-may-recordings) launch sheets from W03. Add [S19A](#s19a-retagged-deployment) sw103a. Convert marked clicks and role labels to conditional next-start forecasts. [Correction](theories/current/return-clock.md#two-tag-correction) matches focal S01 gap vectors before selecting a view and refits with disputed histories withheld. |
+| 2026-12-21 | @9yocat-rgb [#334](https://github.com/DenisSergeevitch/whales2human/pull/334) | [T-334](theories/current/gulf-layer.md) | Replayed [#100](https://github.com/DenisSergeevitch/whales2human/pull/100) with [S23](#s23-norway-sonar-states) and [S95T](#s95t-norway-deployment-clocks). Reused [S174G](#s174g-gulf-trio) via [#199](https://github.com/DenisSergeevitch/whales2human/pull/199) to compare two possible feeding depths and vary mark and grid times. Used [S344L](#s344l-three-tag-distances) via [#344](https://github.com/DenisSergeevitch/whales2human/pull/344) to check the match and substitute three-second depths on the same encounter. |
 
 For a new entry use the date, owner, linked PR number, experiment ID, linked source IDs and exact use. Record new inputs, reuse and corrected credit explicitly. For a change that uses no research source, state what changed and write “No new data or external material.” A proposal distinguishes planned sources from those already used.
 
@@ -613,6 +614,37 @@ Credit @vezmenov for finding the figure, panel calibration and symbol
 screen. Independently implemented template extraction, depth sampling
 and paired forecasts. Public report, separate reuse terms unclear.
 No figure or digitized tracks included.
+
+For [T-334](theories/current/gulf-layer.md) reuse that GovInfo edition,
+PDF SHA-256 `b126a225c2d86a55dbe7278b4b935abb2e3fce2d24945d8a0b14f6ae45fc8222`.
+Use the SWSS field and oceanography teams' Fig. 3.2.11 for an
+illustrative sound speed, Miller, Tyack and Johnson's §5.4 for
+the interpretation of creaks, and §5.7 for simultaneous tags,
+depth, possible creaks and printed rates. Use Miller et al. (2009)
+Table 1 and the interruption described on PDF p. 3 for context.
+Reuse @TeaOwl's [#199 extraction](experiments/trio_choice.py)
+and [#100 forecast](experiments/buzz-depth-plan.md). Recompute
+all eligible recipient minutes when changing the grid.
+
+## S344L Three-tag distances
+
+**Tiago A. Marques and Len Thomas**, University of St Andrews,
+[A description of LATTE outputs](https://hdl.handle.net/10023/7720)
+(2015), CREEM Technical Report 2015-2.
+[Appendices V2](https://research-repository.st-andrews.ac.uk/bitstream/handle/10023/7720/A_description_of_LATTE_outputs_with_appendices_V2.pdf?isAllowed=y&sequence=3#page=377),
+SHA-256 `764f42ccabc5e98badad5d228d0218704b97c6f7f75de16ca23ab0a7522da963`.
+PDF pp. 377–382, *Exploratory analysis of a simultaneous multi animal
+DTAG data* (28 June 2011). Credit **Mark Johnson** for supplying
+the measurements. The link to the [SWSS team](#s174g-gulf-trio)
+is inferred. Credit @vezmenov for finding the appendix and proposing
+the match and source ID in [#344](https://github.com/DenisSergeevitch/whales2human/pull/344).
+
+[T-334](theories/current/gulf-layer.md) reads Figure 1's upper
+panel and Table 1, checks the clock against SWSS and substitutes
+depths for a sensitivity analysis. Table 1 also gives the scale of
+pair distances. No range estimates enter the forecast. Public report,
+separate data and figure reuse rights unclear. No source plots,
+tracks or external code distributed.
 
 ## S164F Double deployments
 
