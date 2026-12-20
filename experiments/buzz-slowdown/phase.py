@@ -54,7 +54,10 @@ def fixed(folder, marks):
             x, y = np.diff(np.searchsorted(ticks, [a, a+500000000, b, b+500000000]))[::2]
             counts["full"] += 1
             counts["different"] += int(x != y)
-            counts["mismatch"] += int(2*y != rate)
+            if rate is None:
+                counts["no_rate"] += 1
+            else:
+                counts["mismatch"] += int(2*y != rate)
         print("first full", tag, dict(counts))
 
 
@@ -80,7 +83,8 @@ def inspect(path, transfer=False, folder=None):
                     if transfer or not tag.startswith(("sw17_182", "sw17_186")):
                         t = float(r["sfromtot"])
                         if folder and table == "ltab":
-                            rates[tag, ms(t)].append(float(r["clickrate"]))
+                            rate = r["clickrate"]
+                            rates[tag, ms(t)].append(None if rate == "NA" else float(rate))
                         yield tag, t, float(r["duration"]), r[""]
             print(table, "empty records", blank)
 

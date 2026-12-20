@@ -303,6 +303,24 @@ def rotations(rows, y, x, base, q, actual):
     return delta
 
 
+def detectability(day, y, base, z, w, rows):
+    """If the proposal were calibrated, how demanding would its context bar be?"""
+    p = expit(z)
+    expected = loss(p, base)
+    mean = w @ (expected-loss(p, z))
+    keys = [r.a.key for r in rows]
+    rng = np.random.default_rng(1402+int(day))
+    ind = np.arange(len(y))
+    shared = np.unique(keys, return_inverse=True)[1]
+    result = []
+    for index in (ind, shared):
+        outcomes = rng.random((10000, max(index)+1))[:, index] < p
+        gap = (.99*loss(outcomes, base)-loss(outcomes, z)) @ w
+        result.append(int(sum(gap >= 0)))
+    print("planted", day, "expected gain %.9f (%.4f%%)" % (mean, 100*mean/(w @ expected)),
+          "pass / 10000 independent and shared by A", *result)
+
+
 def report(rows, day, fits, pulses, details):
     base, q, z, y, x, logits, losses = evaluate(rows, fits)
     w = weights(rows)
@@ -345,6 +363,11 @@ def report(rows, day, fits, pulses, details):
                   *(f"{v:.12f}" for v in (r.bp.x, x[i], q[i], expit(logits["own"][i]),
                        expit(logits["without_B_x"][i]), expit(base[i]), expit(z[i]), gain[i])))
     print("no later detection", len(stale), *stale)
+    if day != "199":
+        detectability(day, y, base, z, w, rows)
+        before = [r.b.start+10000 <= {"182": 80280000, "186": 101520000}[day] for r in rows]
+        print("before first approach", sum(y[before]), "/", sum(before),
+              "saved %.9f" % average(rows, gain, before))
     return w @ gain, rotations(rows, y, x, base, q, w @ gain)
 
 

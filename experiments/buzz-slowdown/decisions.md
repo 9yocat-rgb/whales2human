@@ -88,3 +88,31 @@ on that B. No skipping back to older valid histories.
 The initial synthetic example for a 600 s lead started the caller
 before joint coverage. The eligibility check correctly rejected it.
 Moved the invented start later to test the lag in isolation.
+
+## Development
+
+[Frozen training run](https://github.com/9yocat-rgb/whales2human/commit/75728941911926a93ac4ebc3e785bf723a8f8609)
+gave 155 endings in 221 decisions using 109 donors. In-sample log
+loss rose .242612345 → .243092659. Only 12 decisions had positive
+A slowdown, and two B marks had no detections after the forecast.
+Deleting one donor can change the sign. Keep all settings. The
+optional rate audit then stopped on an unavailable `ltab` rate.
+Count missing rates separately without changing timing eligibility.
+
+## Before the two-pair evaluation
+
+The unrounded, wrapped remainder check agreed in 533/533 on the
+trio and 1,964/1,964 on the other 21 tags, vs 108 and 211 after
+rotation. For the trio 328/533 first full bins differed in count
+from the fixed first half-second. Verify on the two reserved pairs.
+
+With little positive slowdown in development, report how demanding
+the 1% threshold is. Assume the updated probabilities are exactly
+right and calculate the expected log loss of each rule under those
+probabilities. The difference is the mean Bernoulli KL divergence.
+Also give the chance of clearing the 1% context bar under 10,000
+simulations per test day using independent uniforms and then a
+common uniform per donor. These are calibration illustrations, not
+estimated field probabilities. Check exposure overlap using S101T
+Table 3.8, and show results before each first no-sonar approach.
+Use the same fitted probabilities. No change to the primary test.
