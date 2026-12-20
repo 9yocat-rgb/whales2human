@@ -153,7 +153,8 @@ def evaluate(tags, shift=0, guard=False):
         rotation_audit(tags, groups)
 
 
-def gulf(path, threshold=31):
+def gulf_panels(path, threshold=31):
+    """Keep the original symbol columns available for timing checks."""
     if path.suffix.lower() == ".pdf":
         page = PdfReader(path).pages[127]
         data = page["/Resources"]["/XObject"]["/Im12"].get_data()
@@ -172,7 +173,6 @@ def gulf(path, threshold=31):
     rgb = np.asarray(image, dtype=int)
     red, green, blue = np.moveaxis(rgb, -1, 0)
     trace = (np.ptp(rgb, axis=-1)>55) & (green <= np.maximum(red, blue)+55)
-    result = {}
     for name, origin, left, right in (("top", 68, 156, 1085), ("mid", 334, 174, 1085),
                                       ("low", 600, 278, 1082)):
         band = hits[origin+14:origin+179, left-7:right-6]
@@ -185,6 +185,12 @@ def gulf(path, threshold=31):
                 dark = np.flatnonzero(trace[origin-2:origin+185, x])
                 z = 4*(np.median(dark)-2) if dark.size else float("nan")
                 rows[t*60] = float(z), int(t in minute), t
+        yield name, rows, cols, minute
+
+
+def gulf(path, threshold=31):
+    result = {}
+    for name, rows, cols, minute in gulf_panels(path, threshold):
         print(name, "columns", len(cols), "minutes", len(minute), "samples", len(rows))
         result[name] = rows
     return result
