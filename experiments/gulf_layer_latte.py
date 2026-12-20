@@ -75,5 +75,51 @@ def match(pixels, depths):
     if errors[1] - errors[0] < 10:
         raise ValueError("Insufficient separation from competing assignment")
 
+def compare(pixels, depths, second=0, shift=0):
+    flags, chart, replacement = Counter(), [], []
+    for j, (key, panel) in enumerate(zip("BCA", sample_gulf(pixels, second))):
+        _, data, _, minutes = panel
+        chart.append({t: d for d, _, t in data.values()})
+        replacement.append({t: depths[key].get(s-37732-shift, float("nan"))
+                            if isfinite(d) else d for s, (d, _, t) in data.items()})
+        for t in minutes:
+            flags[int(t)] |= 1 << j
+
+    def eligible(z):
+        pool, counts = opportunities(z)
+        rows = select(pool, counts, flags)
+        return [r for r in rows if r.trial.informative], counts
+
+    rows, counts = eligible(replacement)
+    summary(f"LATTE grid {second} clock {shift}", rows)
+    if second or shift:
+        return
+    print("gate", dict(sum(counts, Counter())))
+    for b in PANELS:
+        summary(NAMES[b], [r for r in rows if r.trial.b == b])
+    summary("no-prior", [r for r in rows if
+            r.trial.change * (r.trial.layers[r.marked] - r.trial.depth) <= 0])
+    summary("after clock fit", [r for r in rows if r.trial.t - 2 >= 796])
+    old, _ = eligible(chart)
+
+    def ids(cases):
+        return {(r.trial.b, r.trial.t) for r in cases}
+
+    for label, cases, other in (("SWSS", old, rows), ("LATTE", rows, old)):
+        keys = ids(other)
+        summary("common " + label, [r for r in cases if (r.trial.b, r.trial.t) in keys])
+        print("only", label, sorted((NAMES[j], t) for j, t in ids(cases)-keys))
+    for r in rows:
+        q = r.trial
+        print("case", NAMES[q.b], q.t, NAMES[r.marked], q.target, *r.forecasts(), *r.errors())
+
+
 if __name__ == "__main__":
-    match(list(gulf_pixels(Path(sys.argv[1]))), read_latte(Path(sys.argv[2])))
+    pixels = list(gulf_pixels(Path(sys.argv[1])))
+    depths = read_latte(Path(sys.argv[2]))
+    match(pixels, depths)
+    print("n motion shared cue swap rotated gain wins losses")
+    for second in range(0, 60, 3):
+        compare(pixels, depths, second)
+    for shift in (-30, 30):
+        compare(pixels, depths, shift=shift)
