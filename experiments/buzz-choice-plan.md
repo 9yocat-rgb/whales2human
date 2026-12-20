@@ -135,3 +135,20 @@ Two post hoc checks, no change to the forecast or the verdict.
   Recheck the primary sign change by isolating the cases removed by
   that trim. No inference that a retained or removed value is faulty.
   Check all forecasts independently against the two source tables.
+
+## After the row check
+
+The independent calculation agreed on all 211 and 120 informative
+cases. Direction picked the marked layer in all 98 and 52 retained
+cases. In 2019, history improved by 0.2731 m over context, but lost
+1.4766 m without 255d as recipient and lost to the mean rotation.
+
+The 2019 row check also showed that 115 of 120 Buzz adjustments
+pointed deeper. One last post hoc diagnostic on these two spent
+deployments. Compare Buzz to choosing the deeper donor regardless
+of mark, on the same informative rows. Count disagreements by
+recipient, distinct positive bins and occupied quarter-hours. Sum
+the absolute differences between those forecasts and divide by all
+informative rows. This bounds the possible change in mean absolute
+error for *any* targets. Show the actual error and every 2019
+disagreement. No new threshold, fit or claim of confirmation.
