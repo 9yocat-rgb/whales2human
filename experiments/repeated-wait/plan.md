@@ -88,3 +88,86 @@ Independently reconstruct the key counts, orders and predictions.
 ```sh
 python -I experiments/repeated-wait/analyze.py "$D" --details
 ```
+
+## Detector choice before any timing scores
+
+[#411](https://github.com/DenisSergeevitch/whales2human/pull/411) ·
+First plan [660cd9a](https://github.com/9yocat-rgb/whales2human/commit/660cd9a2bbb7700ca4459b1a7d10601732ef5362).
+Only the development files and marked clip have been screened.
+Transfer files are being staged and hashed separately.
+
+I varied the peak neighborhood, spectral check and permissible change
+in delay on development, counting **histories**, before reading return
+errors. With ±10 ms maxima and 2 ms delay tolerance, 117 and 299
+unambiguous regular histories remained on the two dates. Shifting the
+third channel by 3.719 s left zero on both. Those settings yielded
+0 and 22 distinct alternating prefixes with both deadlines ahead.
+Narrowing the tolerance to 1 ms gave 2 and 18. At ±20 ms and 2 ms,
+14 and 17 prefixes survived, with or without the spectral screen.
+With the screen and 1 ms only 13 and 10 did. Many neighboring
+arrivals compete in the smaller window. The wider window can hide
+real returns, as in #70. I also explored peak counts at 2.3, 2.8
+and 4 times background and inspected the distribution of within-path
+waveform similarities. No timing score selected these settings.
+
+In the annotated buoy clip, the initial detector gave three clear
+regular histories. One ended in a human sperm whale box (±2 ms).
+The mid-band check from [#87](../../theories/current/close-lead.md),
+adapted to filtered audio, gave 75/87 at ±10 ms and 84/88 at
+±20 ms, both with 2 ms delay tolerance. At 1 ms these gave 88/102
+and 84/89. This informed selection. It cannot validate species on
+another instrument. The simultaneous bottom file gave 18 distinct
+prefixes at the chosen settings. It is an attribution check, outside
+the main scores.
+
+### Fixed procedure
+
+- Filter 4–20 kHz with a causal order-four Butterworth, subsample at
+  50 kHz. Require 0.5 ms RMS maxima over ±20 ms, ≥3 times the previous
+  complete second's median. In 256 samples starting 80 ticks before
+  the peak, require power in FFT bins 20–49 to exceed that in 50–99
+  by over 2 dB on each channel. Repeat the development counts above
+  as a detector audit. Apply the same rule to the S87M WAV, channels
+  B, C and D (as in #87), and report human overlap separately from
+  all automatic results. Never use annotations to issue predictions.
+- Form triples within pairwise travel limits of 221, 200 and 207 ms
+  for bottom channels as in #70 (202, 133 and 148 ms on buoys per
+  #87). Keep adjacent mutual neighbors within 2 s whose two delays
+  each change by ≤2 ms. Use only earlier marks to build histories.
+  Veto reuse of any peak in a competing four-mark assignment as soon
+  as known. Require ≥20 ms separation in at least one of the two
+  delays across **every** cross-path pair. Reject three reference
+  lags fitting within 8 ms as possible copies. Show the effect of
+  including those prefixes separately. Repeat with the third sensor
+  delayed 3.719 s, outside plausible local travel time.
+- End eligibility for b0 at 2.25 s from the file end. Take the
+  earliest qualifying a1. At issue, reference peaks through a1 and
+  their witnesses are final (221 + 20 + 0.25 < 250 ms). Check the
+  **first** delay-compatible return after b0 even if before a1.
+  Count an early return as already started, never substitute a later
+  one. Witness verification may finish after issue. Ambiguous or
+  missing returns do not enter error means. Require strict future
+  deadlines on the two primary forecasts. Floor comparison forecasts
+  at issue. Use the two earlier A gaps for its pre-cue median.
+- For clean waveforms require the median of the three absolute
+  correlations ≥.70 on at least two transitions per four-click
+  history and on B's return. Compare 1.2 ms within-channel snippets
+  with ±0.4 ms alignment. Look for hidden B candidates from 50 ms
+  after b0 until 50 ms before the return, with ±3 ms maxima at
+  2.3 times background, delays within 1 ms of b0 and the same .70
+  waveform check. Compare moving sensor two's prediction ±20 ms.
+  Omit suspect cases and gaps 1.8–2.2 times B's median separately.
+- Check every adjacent order in the proposed five-click exchange.
+  Also ask if a single source moving at ≤15 m/s could produce the
+  pre-issue delays on the fixed triangle at 1,400 m/s given ±10 ms
+  on each measured gap. These are stress assumptions. Neither rules
+  out a reflected path. Restrict separately to all links >10 ms and
+  to B returns still ahead at issue on all channels.
+- Report chronological rotations within reference minutes by a1,
+  including zero shifts, seed 411. Use 10,000 bootstrap resamples of
+  scored dates, seed 411. Drop one path (in either role), one date,
+  and compare nonoverlapping windows greedily in time. Bound the
+  absolute-error gain for **any** fixed blend between the two main
+  predictions by the best blend in hindsight. This is a diagnostic,
+  never a new forecast. Keep the two development dates separate
+  from the transfer decision.
