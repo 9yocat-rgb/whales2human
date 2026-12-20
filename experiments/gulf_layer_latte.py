@@ -102,13 +102,18 @@ def compare(pixels, depths, second=0, shift=0):
     summary("after clock fit", [r for r in rows if r.trial.t - 2 >= 796])
     old, _ = eligible(chart)
 
-    def ids(cases):
-        return {(r.trial.b, r.trial.t) for r in cases}
-
-    for label, cases, other in (("SWSS", old, rows), ("LATTE", rows, old)):
-        keys = ids(other)
-        summary("common " + label, [r for r in cases if (r.trial.b, r.trial.t) in keys])
-        print("only", label, sorted((NAMES[j], t) for j, t in ids(cases)-keys))
+    swss, latte = ({(r.trial.b, r.trial.t): r for r in group} for group in (old, rows))
+    common = sorted(swss.keys() & latte.keys())
+    assert all(swss[k].marked == latte[k].marked for k in common)
+    print("different marked panel-minutes", len({(r.marked, r.trial.t-2) for r in rows}))
+    for label, group in (("SWSS", swss), ("LATTE", latte)):
+        summary("common " + label, [group[k] for k in common])
+        only = group.keys() - set(common)
+        print("only", label, sorted((NAMES[j], t) for j, t in only),
+              "gain sum", sum(group[k].gain for k in sorted(only)))
+    print("common wins (SWSS, LATTE)",
+          Counter((swss[k].gain > 0, latte[k].gain > 0) for k in common))
+    print("case B t marked target motion shared cue swap errors-in-same-order")
     for r in rows:
         q = r.trial
         print("case", NAMES[q.b], q.t, NAMES[r.marked], q.target, *r.forecasts(), *r.errors())
