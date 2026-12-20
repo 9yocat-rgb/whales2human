@@ -184,3 +184,34 @@ Two final retrospective checks, without changing forecasts.
   S299R. Report sensitivity using last detected clicks in place of
   B end labels on the same recorded predictions where still at risk.
   Check the unrounded phase count independently in decimal arithmetic.
+
+## Clock challenge and final interpretation checks
+
+The two offset calculations agreed. Of 39 July 1 combinations within
+a minute, 11 could pass the stressed last-detection test. None of
+143 on July 5 could. Every combination in these ranges had a fix
+and an A detection. Each of the five disputed btab durations with a
+position match contained an additional buzz start in S299R. One
+forecast target changed under that release. Using the last detected
+click on B instead also changed one target, leaving three B marks
+without detections after the decision. The independent decimal check
+gave 3,072/3,072 widths versus 438 with the next width on that tag.
+
+Two descriptive questions arose from those checks. Given the very
+different ending rates of the July 5 wearers, how many endings after
+slowdowns would their own sample rates alone suggest? Hold the number
+of slowdowns fixed by direction. This uses the outcomes and is no
+forecast. For each of the two T-246 hits on the 2017 clocks, could
+sound from the **start** of A's nominated buzz arrive by B's marked
+end? Apply the same speed and error allowances. These are post hoc
+interpretations of the frozen comparisons.
+
+On July 5 the two observed wearer rates imply 38.746 endings for
+the 46 forecasts with slower A clicks. We saw 38. On July 1 the
+figures are 0.294 and zero for two forecasts. The two 2017 hits
+allowed 23.4 and 31.9 s from A onset to B end, still short by 18.9
+and 11.5 km under the favorable assumptions. The two implementations
+agree to the reported precision. The last-click sensitivity changes
+sw17_186a_57, a different mark from the S299R target change. I also
+checked the run times against the text of S101T Table 3.8. The
+primary code and scores are unchanged.

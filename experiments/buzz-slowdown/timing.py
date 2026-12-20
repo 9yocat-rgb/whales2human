@@ -37,12 +37,24 @@ def tracks(folder):
             raise ValueError(f"Check {path.name}")
     pdf = PdfReader(report)
     text = " ".join(" ".join(pdf.pages[p].extract_text() for p in (30, 31)).split())
-    points, seen = defaultdict(dict), {}
+    # Verify both the no-sonar approach and the three active sessions in Table 3.8.
+    for day, expected in RUNS.items():
+        base = datetime(2017, 7, 1 if day == "182" else 5)
+        runs = []
+        for line in pdf.pages[37].extract_text().splitlines():
+            if line.startswith(f"sw17_{day}b & sw17_{day}a") and line.split()[3] in {
+                    "NS", "MPAS", "CAS", "HPAS"}:
+                times = re.findall(r"\d\d\.\d\d\.2017 \d\d:\d\d:\d\d", line)
+                runs.append(tuple((datetime.strptime(x, "%d.%m.%Y %H:%M:%S")-base).total_seconds()
+                                  for x in times))
+        assert runs == expected
+    points, seen, counts = defaultdict(dict), {}, Counter()
     with trains.open(encoding="utf-8", newline="") as src:
         for r in csv.DictReader(src):
             tag = r["ind"].removeprefix("sw17_")
             if tag not in ORIGIN or tag[:3] not in RUNS:
                 continue
+            counts["trains"] += 1
             t = 1000*ORIGIN[tag] + round(1000*float(r["sfromtot"]))
             day = datetime(2017, 7, 1 if tag.startswith("182") else 5)
             printed = (datetime.fromisoformat(r["GMTtime"])-day).total_seconds()
@@ -50,16 +62,21 @@ def tracks(folder):
             width = round(1000*float(r["duration"]))
             if not width:
                 assert float(r["ClickN"]) == 0
+                counts["empty_ms"] += 1
                 continue
             fields = (r["label"], width, r["Lat_whale"], r["Lon_whale"], r["depth_first"])
             if (tag, t) in seen:
                 assert fields == seen[tag, t]
+                counts["repeated"] += 1
                 continue
             seen[tag, t] = fields
             if any(v in ("NA", "") for v in fields[2:]):
+                counts["no_fix"] += 1
                 continue
+            counts[fields[0]] += 1
             lat, lon, z = map(float, fields[2:])
             points[tag][t] = xyz(lat, lon, 0), xyz(lat, lon, z)
+    print("track records", dict(counts))
     for tag in sorted(points):
         # Table 3.7 uses HH:MMSS on attachment. Check feasible step lengths
         # and displacement from the attachment location, including vertical-free fixes.
@@ -129,6 +146,7 @@ def earlier(day, data, marks, pulses, positions):
         ac, bc = last(a, pulses), last(b, pulses)
         for label, ta, tb in [("mark at decision", a[2], deadline),
                               ("click at decision", ac, deadline),
+                              ("onset at end", a[1], b[2]),
                               ("mark at end", a[2], b[2]),
                               ("click at last", ac, bc)]:
             x = bounds(a, b, ta, tb, positions)
@@ -142,6 +160,34 @@ def earlier(day, data, marks, pulses, positions):
         summarize(name, results)
 
 
+def offset_check(day, marks, pulses, positions):
+    """Second ±60 s count, enumerating deadlines from B and favoring earliest A."""
+    counts, deficits = Counter(), []
+    chosen = [m for m in marks.values() if m[0][:3] == day]
+    for b in chosen:
+        for t in range(b[1]+5000, b[2], 5000):
+            if b[2] > t+5000:
+                continue
+            for a in chosen:
+                if a[0] == b[0]:
+                    continue
+                # Earliest feasible limit, including an open boundary in favor of A.
+                shift = max(-60000, t-5000-a[2])
+                if a[2]+60000 <= t-5000 or a[1]+shift > t-5000 or a[2]+shift > t-2000:
+                    continue
+                counts["pairs"] += 1
+                tc = last(a, pulses)
+                if tc is None or a[:2] not in positions or b[:2] not in positions:
+                    counts["unknown"] += 1
+                    continue
+                d = math.dist(positions[a[:2]][0], positions[b[:2]][0])
+                sec = (b[2]-tc-shift)/1000 + 2
+                motion = (a[2]-a[1]+b[2]-b[1])/1000 + 4
+                deficits.append(d - 1600*sec - 2000 - 10*motion)
+                counts["compatible"] += deficits[-1] <= 0
+    print(day, "offset check", dict(counts), "min shortfall m %.1f" % min(deficits))
+
+
 def run(folder, log):
     positions = tracks(folder)
     data = parent["read"](folder/"sheet.zip")
@@ -152,6 +198,8 @@ def run(folder, log):
              if line.startswith("case ")]
     for day in ("199", "182", "186"):
         earlier(day, data, marks, pulses, positions)
+        if day in RUNS:
+            offset_check(day, marks, pulses, positions)
         forecasts, contacts, unmatched = [], Counter(), set()
         for _, kb, ka, lag, *rest in lines:
             a, b = marks[ka], marks[kb]

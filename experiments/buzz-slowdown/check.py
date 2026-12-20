@@ -127,6 +127,36 @@ def train(cases, column):
     return lambda v: (matrix(v) @ coef.x, np.clip(matrix(v) @ q, -1, 1))
 
 
+def grid(path):
+    """Independently count exact starts and half-second phases as decimal numbers."""
+    from decimal import Decimal
+    from collections import Counter
+
+    def times(f):
+        frame = pd.read_csv(f, usecols=["ind", "sfromtot", "duration"],
+                            dtype=str, keep_default_na=False)
+        return [(tag, Decimal(t), Decimal(d)) for tag, t, d in frame.itertuples(index=False)
+                if tag != "NA"]
+
+    with zipfile.ZipFile(path) as book:
+        by_start = {}
+        for tag, t, w in times(book.open("IsojunnoMiller_2018_ltab.csv")):
+            key = tag, t
+            by_start[key] = w if key not in by_start else None
+        events = sorted(times(book.open("IsojunnoMiller_2018_btab.csv")))
+    count = Counter()
+    half = Decimal(".5")
+    for tag in sorted({v[0] for v in events}):
+        rows = [(d, by_start[tag, t]) for k, t, d in events
+                if k == tag and by_start.get((tag, t)) is not None]
+        for j, (d, w) in enumerate(rows):
+            count["usable"] += 1
+            for key, width in [("actual", w), ("cyclic", rows[(j+1) % len(rows)][1])]:
+                err = (d + Decimal(".01") - width).remainder_near(half)
+                count[key] += abs(err) <= Decimal(".000001")
+    print("first bin check", len(events), dict(count))
+
+
 def check(folder, log, dev):
     rows = {}
     for line in log.read_text(encoding="utf-8-sig").splitlines():
@@ -158,6 +188,8 @@ def check(folder, log, dev):
               (delta, max(err)))
         assert max(err) < 1e-7
     assert not rows
+    if not dev:
+        grid(folder/"sheet.zip")
 
 
 if __name__ == "__main__":
