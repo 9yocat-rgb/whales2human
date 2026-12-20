@@ -91,3 +91,20 @@ Print exclusions, original row locators, predictions and absolute errors.
 Verify the selection and key scores with a separate calculation.
 Report all failures. Seek synchronized received pulses and range on
 new trios before claiming a listener effect.
+
+## Before opening the 2019 scores
+
+The [first plan](https://github.com/9yocat-rgb/whales2human/commit/047a863cc74dade9206f0a5e92ca4fa1697495d9)
+stands. The 2005 replay gave 211 informative minutes, 43.3892 m
+vs 40.5349 m Shared. On the other 2019 dates, 8,867 complete
+training windows qualified (ties in distance use the listed tag order,
+then time). The test measurements remain unscored.
+
+The planned prior direction check overlaps the buzz minute. Also
+exclude B already heading toward the marked layer in the two minutes
+ending at t−180 s, before either possible buzz minute. Require
+continuous depth back to t−300 s. Report missing history separately.
+To show dependence, delete each occupied UTC quarter-hour across
+all recipients and count the fraction of combinations of all within-B
+label rotations, including zero, that match or beat Buzz (1e−9 m
+tolerance on summed error). These diagnostics cannot promote the rule.
