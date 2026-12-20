@@ -21,11 +21,16 @@ def inspect(path, transfer=False):
     status = defaultdict(Counter)
     with zipfile.ZipFile(path) as book:
         def rows(table):
+            blank = 0
             with book.open(f"IsojunnoMiller_2018_{table}.csv") as csvfile:
                 for r in csv.DictReader(io.TextIOWrapper(csvfile)):
                     tag = r["ind"]
+                    if tag == "NA" and all(v == "NA" for k, v in r.items() if k):
+                        blank += 1
+                        continue
                     if transfer or not tag.startswith(("sw17_182", "sw17_186")):
                         yield tag, ms(r["sfromtot"]), ms(r["duration"]), r[""]
+            print(table, "empty records", blank)
 
         widths = defaultdict(list)
         for tag, start, width, _ in rows("ltab"):

@@ -50,3 +50,7 @@ break down by B already slowing versus stable or faster. Check
 estimates on prefixes without clipped detections. Check the original
 T-246 timing with audited ends and last available individual
 detections separately. A positive timing margin cannot show hearing.
+
+The first `phase.py` run stopped before comparison on unassigned
+`NA` rows in `btab`. Skip and count rows with all named fields
+missing. No change to eligibility or the predicted remainder.
