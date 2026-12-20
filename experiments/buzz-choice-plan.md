@@ -108,3 +108,30 @@ To show dependence, delete each occupied UTC quarter-hour across
 all recipients and count the fraction of combinations of all within-B
 label rotations, including zero, that match or beat Buzz (1e−9 m
 tolerance on summed error). These diagnostics cannot promote the rule.
+
+## After the frozen 2019 score
+
+[Scorer](https://github.com/9yocat-rgb/whales2human/commit/c999fe0273a1fc7a6100a5629df6935e7e33611f).
+Inconclusive. Buzz 68.01542 vs Shared 67.79937 m in 120 (15/1/104
+per recipient, minimum five missed). The disjoint and 255d trim checks
+changed sign. The comparison on other training dates gave a small
+advantage for Buzz (53.43072 vs 53.70379 m context). The original
+no-prior-approach filter gave 13 improvements in 52.
+
+Two post hoc checks, no change to the forecast or the verdict.
+
+- Conditioning on direction **relative to the marked layer** might
+  reveal the mark. On the informative rows in 2005 and 2019, count
+  how many of the two choices pass that filter. On retained cases
+  with nonzero motion, select the shallower layer if descending,
+  deeper if rising. Check agreement, abstentions at zero change and
+  equal errors. Repeat the eligibility count for the earlier direction
+  check in 2019. This concerns selection after labels are known.
+  It cannot establish how whales behave.
+- Challenge the 2019 history advantage by weighting neither layer,
+  selecting the more likely donor from the training neighbours
+  (average choices at ties), rotating labels as before, deleting
+  each recipient and quarter-hour, and applying the planned 255d trim.
+  Recheck the primary sign change by isolating the cases removed by
+  that trim. No inference that a retained or removed value is faulty.
+  Check all forecasts independently against the two source tables.
