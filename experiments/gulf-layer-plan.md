@@ -82,3 +82,29 @@ hits and losses, panel and minute locators, predictions, observed
 depth and errors. Overlapping windows, panels and alternative readings
 are not independent observations. Seek original time-stamped marks
 and pressure on several synchronized trios for a biological test.
+
+## Checks chosen after the first score
+
+[T-334](https://github.com/DenisSergeevitch/whales2human/pull/334).
+The [frozen scorer](https://github.com/9yocat-rgb/whales2human/commit/0e91862830d184007da0d400b89a4a5cb87b4439)
+gave +0.39831 m in 59 cases and −0.58929 m in the 28 passing the
+movement guard. Inconclusive. Keep that verdict and every threshold.
+Use only the original 31/37 reading for these exploratory checks.
+
+- Is the timing range driven by many unrelated changes? Move every
+  symbol in a panel together by −1, 0 or +1 pixel relative to fixed
+  depths. Score all 27 triples. Separately try each single column
+  change, then all pairs if necessary, looking for the fewest changes
+  that erase the saving. Count equivalent minute assignments once per
+  column. These are counterexamples chosen in hindsight.
+- B's last two minutes overlap the proposed cue. Also check movement
+  from t−4 to t−2, using the same direction test at t−2. Require
+  complete history. Report this exclusion alone and with the original
+  one. Give the comparison when B itself has no detected mark in
+  [t−2,t−1). Compare all circular shifts jointly, then average rotations
+  within B, sign of its last two-minute change, B's own mark in that
+  minute and experiment phase at t (before 736, 736–859 or later).
+  Count how many rows can actually change donor. No new forecast.
+- Compare detected columns and occupied minutes with counts implied
+  by the printed rates over each plotted span, cutting at 736 and
+  860 and including the last sampled minute. Only a scale check.
