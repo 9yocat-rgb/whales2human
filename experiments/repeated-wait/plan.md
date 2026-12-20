@@ -253,3 +253,47 @@ at least one channel. Report failures per buoy. No loose version
 or reassignment after seeing the results. At the time of this
 decision, the first 14 transfer dates gave only six prefixes and
 four scores. This check is confined to the marked development run.
+
+### A separate sample with field reports
+
+After 26 of the original 31 dates I had seen seven scores. With no
+lowering of the coverage floor, I fix a second test on other dates.
+Question and primary comparisons stay the same. Change only when
+we listen. A single time of day can miss two simultaneous trains.
+This also asks how well the result holds when observers report
+sperm whales. We cannot assign a species from a survey log.
+
+Use [S09](../../SOURCES.md#s09-whalesonic)
+`Recordings/recording_overview.xlsx`, sheet Recordings. Keep dates
+outside development and the 31-date grid. Require "sperm whale" in
+Content Summary, case insensitive. Exclude any deployment mentioning
+a speaker there. This drops the two November sync tests, a November
+30 deployment and January 12 calibration. Keep only complete UTC
+ten-minute files within each deployment by the filename start and
+duration. Two short deployments have none. The resulting 61 files
+are fixed below. No new waveforms screened. Some dates were set
+aside because of prior research (#70, F01), including the exact
+December 29 17:20 recording in #70. This is exploratory reanalysis,
+with different dates from both other phases here.
+
+| Date | First start UTC | Consecutive files |
+| --- | --- | ---: |
+| 2023-12-18 | 10:20 | 3 |
+| 2023-12-22 | 10:20 | 2 |
+| 2023-12-29 | 17:20 | 10 |
+| 2024-01-02 | 18:20 | 6 |
+| 2024-01-04 | 17:40, 19:30, 21:00 | 6, 3, 5 |
+| 2024-01-11 | 08:10 | 26 |
+
+Start the detector afresh each file. Include every file with the
+original A1–A3 assignment, no overlapping views. Do not select
+pairs or dates based on returns. Combine **within date first**.
+Use the same coverage, victory and failure criteria separately for
+this survey, never adding other phases to meet the floor. Retain
+zero-case dates, report unavailable files and do not replace them.
+In addition to dropping a date or path, take one case per unordered
+path pair, and show the subset with unambiguous waveforms, compatible
+orders, and delays inconsistent with one moving direct source.
+Check whether the gain changes for clocks
+within 10% period disagreement as already planned. Use all negative
+and unclear outcomes. Stop sampling after this survey.
