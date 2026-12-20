@@ -402,6 +402,7 @@ def report(label, calls):
         ("ordered", lambda c: min(map(min, c.links())) > 10*MS),
         ("both waits in order", lambda c: min(map(min, c.links()[1::2])) > 10*MS),
         ("all ahead", lambda c: min(c.target) > c.issue),
+        ("similar clocks", lambda c: 10*abs(gaps(c.a)[-1]-gaps(c.b)[-1]) <= median(gaps(c.b))),
         ("clean", lambda c: c.clean),
         ("no hidden", lambda c: not c.hidden[0]),
         ("not doubled", lambda c: abs(5*c.observed()-10*median(gaps(c.b))) > median(gaps(c.b))),
@@ -463,7 +464,7 @@ def study(root, hashes, file, verbose):
     follow(file, paths(shifted, limits, decoy), n, decoy)
     print("displaced regular, prefix, scored", *(decoy[k] for k in ("regular", "prefix", "scored")))
     summary("file", scored)
-    return scored, [c for c in copies if c.result == "scored"]
+    return calls, [c for c in copies if c.result == "scored"]
 
 
 def run(root, files, hashes, label, verbose):
@@ -472,8 +473,20 @@ def run(root, files, hashes, label, verbose):
         a, b = study(root, hashes, file, verbose)
         cases.extend(a)
         loose.extend(b)
-    report(label, cases)
+    report(label, [c for c in cases if c.result == "scored"])
     summary("allow copies", loose)
+    # Reverse triangle inequality, without treating missing recordings as silence.
+    bounds = defaultdict(list)
+    for c in cases:
+        own, wait = c.forecasts()[:2]
+        if c.result == "scored":
+            gain = abs(c.observed()-own)-abs(c.observed()-wait)
+            bounds[c.file].append([gain, gain])
+        elif c.result != "early":
+            bounds[c.file].append([-abs(own-wait), abs(own-wait)])
+    if bounds:
+        ends = np.mean([np.mean(v, axis=0) for v in bounds.values()], axis=0)/MS
+        print("all unresolved, dates, gain bounds", len(bounds), np.round(ends, 4))
 
 
 def self_test():

@@ -171,3 +171,63 @@ the main scores.
   predictions by the best blend in hindsight. This is a diagnostic,
   never a new forecast. Keep the two development dates separate
   from the transfer decision.
+
+## Development result and further checks, before transfer
+
+[aaaadfd](https://github.com/9yocat-rgb/whales2human/commit/aaaadfd)
+issued 14 and 17 opportunities. Twelve per date scored, B's own
+gap 87.632 ms error vs 184.556 repeating the wait. Three wins,
+21 losses. Two wins went away when screening for possible hidden
+returns. Even the best common blend in hindsight saved only 0.476 ms.
+The next bottom file gave 13 scores, 102.898 vs 159.332 ms.
+The buoy clip gave six losses in one run, 17.670 vs 109.740 ms.
+Five had all nine reference marks in the first human annotation.
+These decisions leave the primary detector and verdict unchanged.
+During synthetic checks one scored return itself opened a reverse
+opportunity. Count such missing follow-up, and inspect disjoint windows.
+
+Before the 31 transfer files are decoded I add these **diagnostics**.
+They cannot rescue the rule.
+
+1. Could missing or disputed returns overturn a loss? Give each
+   such forecast every possible advantage or disadvantage, bounded
+   by the absolute difference between its two predictions. Show
+   equal-date bounds including dates with only unresolved forecasts,
+   excluding known early returns. Also restrict to disagreement ≤10%
+   of B's median to test nearly matched clocks. Clipping a bad cue
+   is already covered by the fixed-blend calculation.
+2. Is an apparent lag simply two views of one train? For the six
+   known buoy cases with human coverage, check the fourth hydrophone
+   left out of assignment. Match the first four marks of each path
+   on B to peaks on A with one near-constant offset per path,
+   within the 110 ms limit used by #87. Require unique matches
+   before projecting later arrivals and compare displaced windows.
+   Check the relative clock before attempting a bottom comparison.
+   #87's measured start puts the run after the end of the 22:10
+   file, so use the next ten minutes for corroboration only. Count
+   failures and alternatives. Do not select or rescore trials from
+   this extra file. A missing match cannot exclude a true click.
+3. Independently rebuild the detection and scoring from the archived
+   inputs and check the prediction on individual waveforms. The
+   contingent next test if independent date support is too low is
+   a separate, fixed set of recordings. Never move the original
+   coverage floor.
+
+### Unused receivers for the marked run
+
+Use one list of distinct reference arrivals per root in the six
+buoy cases. Use the same filter and spectral gate on the fourth
+channel, ±3 ms maxima at 2.3 times background. Take one peak per
+arrival for the first four, all offsets within ±110 ms with a total
+span ≤4 ms. Project only if the quartet is unique. For later marks
+count zero, one or multiple peaks within ±4 ms of that initial
+median. Compare centers displaced by ±20, 40, 60, 80 and 100 ms.
+Check order only for uniquely matched marks, without reusing peaks.
+
+For the next S09 bottom file use the relative start in #87
+(clip time minus 161.85970 s). Seek the same first four
+arrivals separately on each bottom channel, allowing ±10 s for
+geometry and clock, ≤20 ms span in four offsets, then ±20 ms at
+later marks with the same displaced comparisons. Use the primary
+bottom peaks. This wider search admits chance matches. Report
+ambiguous starts and do not resolve them from subsequent agreement.
