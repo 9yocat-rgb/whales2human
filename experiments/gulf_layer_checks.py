@@ -38,13 +38,20 @@ def timing(trials, points):
     lookup = {(m, mask): [case for q in qs if q.informative and (case := q.choose(mask))]
               for m, qs in trials.items() for mask in range(8)}
 
-    def evaluate(offsets):
+    def selected(offsets):
         flags = Counter()
         for j, x in points:
             flags[minute(x + offsets.get((j, x), 0))] |= 1 << j
-        rows = [r for m, mask in flags.items() for r in lookup.get((m, mask), ())]
+        return [r for m, mask in flags.items() for r in lookup.get((m, mask), ())]
+
+    def evaluate(offsets):
+        rows = selected(offsets)
         return sum(r.gain for r in rows), len(rows)
 
+    def cases(offsets):
+        return {(NAMES[r.trial.b], r.trial.t, NAMES[r.marked], r.gain) for r in selected(offsets)}
+
+    original = cases({})
     for offset in product((-1, 0, 1), repeat=3):
         total, n = evaluate({p: offset[p[0]] for p in points})
         print("panel offsets", *offset, n, round(total/n, 5))
@@ -58,6 +65,9 @@ def timing(trials, points):
         print(k, "changes, nonpositive / total", sum(s <= 0 for (s, n), c in results),
               len(results), "min sum", total, "n", n, "example",
               [(NAMES[j], x, d, minute(x), minute(x+d)) for (j, x), d in example])
+        changed = cases(dict(example))
+        print("B, t, marked, gain. Removed", sorted(original - changed),
+              "added", sorted(changed - original))
         if total <= 0:
             break
 
@@ -118,7 +128,9 @@ def main(path):
     print("earlier history missing", missing)
     summary("no earlier approach", before)
     summary("both guards", both)
-    summary("no B symbol", [r for r in rows if not flags[r.trial.t-2] & (1 << r.trial.b)])
+    for own in (False, True):
+        summary(f"B symbol {own}", [r for r in rows
+                if bool(flags[r.trial.t-2] & (1 << r.trial.b)) == own])
     rotations(rows, flags)
     timing(trials, points)
     print("grid second n top mid low motion shared cue gain")

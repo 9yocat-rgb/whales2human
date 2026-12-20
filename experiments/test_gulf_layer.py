@@ -6,10 +6,11 @@ from pathlib import Path
 import sys
 import unittest
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gulf_layer as g
 from trio_choice import sample_gulf
-import numpy as np
 
 
 def brute_force(z, columns):
@@ -87,6 +88,18 @@ class Check(unittest.TestCase):
         z[1][11] = float("nan")
         with self.assertRaises(StopIteration):
             trial()
+
+    def test_exact_contrast_and_clock_shifts(self):
+        z = [{t: h for t in range(8, 17)} for h in (100, 100, 110)]
+        for shift in (-1, 0, 1):
+            pool, _ = g.opportunities(z, shift)
+            q = next(q for q in pool[10] if q.b == 0)
+            self.assertEqual(q.t, 12 + shift)
+            self.assertTrue(q.informative)
+            self.assertEqual(q.choose(2).gain, 5)
+        z[2][11] = 108
+        pool, _ = g.opportunities(z)
+        self.assertFalse(next(q for q in pool[10] if q.b == 0).informative)
 
 
 if __name__ == "__main__":
