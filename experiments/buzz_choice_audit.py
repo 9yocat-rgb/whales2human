@@ -35,11 +35,13 @@ def load(csv_path, r_path):
         x = f.loc[mask, ["datetime", "depth_first", "BUZZ_pres", "fluken"]]
         data[k] = np.column_stack((x.to_numpy(dtype=float), np.flatnonzero(mask) + 1))
         data[k][:, 0] = np.round(data[k][:, 0], 3)
-    return {k: np.asarray(v) for k, v in data.items()}
+    return {k: np.asarray(v) for k, v in data.items()}, f[["UPAS_2h", "TS", "NS"]]
 
 
 def windows(track, past, ahead):
     n = past + ahead
+    # Each track is on a one-minute grid with some study periods removed.
+    assert np.all(np.diff(track[:, 0]) >= 60)
     for i in np.flatnonzero(np.isclose(track[n:, 0] - track[:-n, 0], n*60, rtol=0)):
         yield i + past
 
@@ -102,13 +104,99 @@ def direction(data, rows, end=0):
               np.mean([x[1] for x in retained]))
 
 
+def depth_only(data, rows, details):
+    """Keep the one-mark gate. Ignore which donor carries the mark."""
+    disagree, marks, quarters = Counter(), set(), set()
+    errors = []
+    for k, j, donors, pos, layers, choices in rows:
+        b = data[k]
+        deep = int(np.argmax(layers))
+        y = b[j+2, 1]
+        diff = abs(choices[deep] - choices[pos])
+        errors.append((abs(choices[deep] - y), abs(choices[pos] - y), diff))
+        if deep != pos:
+            disagree[k] += 1
+            tag, index = donors[pos]
+            loc = int(data[tag][index, 4])
+            marks.add(loc)
+            quarters.add(int(b[j, 0] // 900))
+            if details:
+                print("disagree", k, int(b[j, 4]), tag, loc, *errors[-1][:2])
+    print("depth disagreements / bins / quarters", dict(disagree), len(marks), len(quarters))
+    print("MAE deeper / Buzz / upper bound on MAE gap", *np.mean(errors, axis=0))
+    print("Buzz wins over deeper", sum(cue < deep for deep, cue, _ in errors))
+
+
+def blend(data, rows):
+    """With a 10 m step, loss is 10 times the distance to the target ratio."""
+    ratios = []
+    for k, j, _, pos, _, choices in rows:
+        shared = choices.mean()
+        step = choices[pos] - shared
+        assert abs(abs(step) - 10) < 1e-9
+        ratios.append((data[k][j+2, 1] - shared) / step)
+    ratios.sort()
+    # Any median minimizes the absolute loss. Restrict weights to [0, 1].
+    lo, hi = ratios[(len(rows)-1)//2], ratios[len(rows)//2]
+    print("optimal Buzz weights", *np.clip([lo, hi], 0, 1))
+
+
+def setting(data, rows, flags):
+    """Describe background flags once per used minute, outside the forecast."""
+    used = set()
+    for k, j, donors, _, _, _ in rows:
+        used.update(data[k][j-5:j+3, 4].astype(int))
+        for a, i in donors:
+            used.update(data[a][i-5:i+2, 4].astype(int))
+    background = flags.iloc[np.array(sorted(used)) - 1]
+    assert not background.isna().any().any()
+    print("unique minutes including histories", len(used),
+          {str(k): int(n) for k, n in background.sum().items()})
+
+
+def verify(data, rows, path, *, old):
+    """Check all nominal informative rows and errors against a saved CLI run."""
+    observed, histories = {}, {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        v = line.split()
+        if v[:2] == ["case", "0"] and (float(v[10]) >= 10 if old else v[8] == "1"):
+            loc = int(v[4] if old else v[3])
+            assert loc not in observed
+            observed[loc] = v
+        if not old and v[:1] == ["history"] and v[1].isdigit():
+            assert int(v[1]) not in histories
+            histories[int(v[1])] = np.array(v[2:], float)
+    assert len(observed) == len(rows)
+    for k, j, donors, pos, layers, choices in rows:
+        b = data[k]
+        loc = int(b[j, 4])
+        r = observed.pop(loc)
+        assert r[2] == (k[-1] if old else k)
+        z, y = b[j, 1], b[j+2, 1]
+        delta = z - b[j-2, 1]
+        prior = int(delta * (layers[pos] - z) > 0)
+        metadata = [loc, *(data[a][i, 4] for a, i in donors), b[j+2, 4], pos]
+        pred = np.array([max(0, z + delta/2), choices.mean(), choices[pos], choices[1-pos]])
+        if old:
+            actual, expected = r[4:], [*metadata, prior, np.ptp(choices)]
+        else:
+            actual, expected = r[3:22], [*metadata, 1, prior, *layers, z, y, *pred]
+            t = round(b[j, 0] * 1000)
+            lags = [t - round(data[a][i+1, 0] * 1000) for a, i in donors]
+            assert list(map(int, r[22:])) == [t % 86_400_000, *lags]
+        np.testing.assert_allclose(np.array(actual, float), [*expected, *abs(pred-y)],
+                                   rtol=0, atol=1e-8, err_msg=f"row {loc}")
+    print("verified source rows and errors", len(rows))
+    return histories
+
+
 def state(a, j):
     z = a[j, 1]
     return [z/200, (z-a[j-1, 1])/50, (z-a[j-2, 1])/100, (z-a[j-5, 1])/200,
             a[j-2:j, 3].sum()/10, a[j-2:j, 2].mean()]
 
 
-def history(data, rows, details):
+def history(data, rows, details, reference):
     train = np.array([state(a, j) + [a[j+2, 1]-a[j, 1], a[j, 2]]
                       for k in TRAIN for a in [data[k]] for j in windows(a, 5, 2)])
     assert np.isfinite(train).all()
@@ -135,6 +223,11 @@ def history(data, rows, details):
             weighted = choices @ odds / odds.sum()
             likely = choices[counts.argmax()] if counts[0] != counts[1] else choices.mean()
             guesses = np.array([p, weighted, choices[pos], choices.mean(), likely])
+            if reference is not None:
+                loc = int(b[j, 4])
+                expected = [*counts, *guesses[:3], *abs(guesses[:3] - y)]
+                np.testing.assert_allclose(reference.pop(loc), expected, rtol=0, atol=1e-8,
+                                           err_msg=f"history row {loc}")
             end = b[j+2, 0] if k == "255d" else data["255d"][dict(donors)["255d"]+1, 0]
             kept = end <= data["255d"][-1, 0] - 1800
             gain = abs(original.mean() - y) - abs(original[pos] - y)
@@ -147,6 +240,9 @@ def history(data, rows, details):
         cycles.append([sum(cost[label] for cost, label in zip(group, np.roll(labels, i)))
                        for i in range(len(labels))])
 
+    if reference is not None:
+        assert not reference
+        print("verified history predictions and errors", len(scores))
     x = np.array(scores)
     print("n / original saving / MAEs own, context, buzz, equal, likely / context saving")
     for title, sub in [("all", x), ("trim", x[x[:, 2] == 1]), ("removed", x[x[:, 2] == 0]),
@@ -164,10 +260,21 @@ if __name__ == "__main__":
     parser.add_argument("s23", type=Path)
     parser.add_argument("s160w", type=Path)
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--verify", nargs=2, type=Path, metavar=("REPLAY", "TRANSFER"),
+                        help="check saved buzz_depth and buzz_choice --details outputs")
     args = parser.parse_args()
-    tracks = load(args.s23, args.s160w)
-    direction(tracks, list(cases(tracks, ["199a", "199b", "199c"])))
+    tracks, flags = load(args.s23, args.s160w)
+    old = list(cases(tracks, ["199a", "199b", "199c"]))
     test = list(cases(tracks, TEST))
+    reference = None
+    if args.verify:
+        verify(tracks, old, args.verify[0], old=True)
+        reference = verify(tracks, test, args.verify[1], old=False)
+    direction(tracks, old)
+    depth_only(tracks, old, args.details)
+    setting(tracks, test, flags)
     direction(tracks, test)
     direction(tracks, test, 3)
-    history(tracks, test, args.details)
+    depth_only(tracks, test, args.details)
+    blend(tracks, test)
+    history(tracks, test, args.details, reference)

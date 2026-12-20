@@ -78,6 +78,7 @@ This is the ledger for the work published here. The original researchers collect
 | 2026-12-20 | @TeaOwl [#236](https://github.com/DenisSergeevitch/whales2human/pull/236) | [T-236 Mid-buzz travel](theories/failed/mid-buzz.md) | Reuse [S101B](#s101b-buzz-tables) buzzes and half-second rates and depths on seven tags with [S101T](#s101t-paired-tag-times), [S95T](#s95t-norway-deployment-clocks) and [S148M](#s148m-norwegian-minute-records) offsets via [#119](https://github.com/DenisSergeevitch/whales2human/pull/119). Match earlier rates to later vertical movement. |
 | 2026-12-20 | @weals-theater · [#242](https://github.com/DenisSergeevitch/whales2human/pull/242) | [One more mark](theories/failed/next-click-mark.md) | Reuse of [S01](#s01-dominica-dialogues) Sharma et al., DSWP and CETI, [S19A](#s19a-retagged-deployment) Assayag et al. (sw103a) and [S04](#s04-may-recordings) Gubnitsky et al. for local roles, click times and row boundaries. [#217](https://github.com/DenisSergeevitch/whales2human/pull/217) offsets for a retrospective check. No new encounters. |
 | 2026-12-20 | @TeaOwl [#246](https://github.com/DenisSergeevitch/whales2human/pull/246) | [T-246 Buzz endings](theories/current/buzz-ends.md) | Reuse [S101B](#s101b-buzz-tables), [S95T](#s95t-norway-deployment-clocks), [S101T](#s101t-paired-tag-times), [S148M](#s148m-norwegian-minute-records) via [#119](https://github.com/DenisSergeevitch/whales2human/pull/119). On the same seven tags use Isojunno and Miller btab start and duration for paired endings and IsojunnoMiller_2018_ltab.csv half-second rates and depths for prior-state checks (Table 2). Reuse published clock offsets only, without decoding S148M. |
+| 2026-12-21 | @9yocat-rgb [#333](https://github.com/DenisSergeevitch/whales2human/pull/333) | [T01 buzz choice](theories/current/buzz-choice.md) | Reuse [S160W](#s160w-norway-2019-paired-tags) and [S164F](#s164f-double-deployments) via [#164](https://github.com/DenisSergeevitch/whales2human/pull/164) for the 2019 trio, simultaneous comparison and history model. Replay [#100](https://github.com/DenisSergeevitch/whales2human/pull/100) with [S23](#s23-norway-sonar-states) 199a/b/c minute times, depths and marks and [S95T](#s95t-norway-deployment-clocks) relative starts. Check selection and the deeper donor on both dates. Screen [S148M](#s148m-norwegian-minute-records) via [#148](https://github.com/DenisSergeevitch/whales2human/pull/148) for fields, timing and availability only. |
 
 For a new entry use the date, owner, linked PR number, experiment ID, linked source IDs and exact use. Record new inputs, reuse and corrected credit explicitly. For a change that uses no research source, state what changed and write “No new data or external material.” A proposal distinguishes planned sources from those already used.
 
@@ -545,6 +546,14 @@ Link only. No raw tracks, code or tables redistributed.
   depth_first, BUZZ_pres and both analysis masks on 241a/b, 244a and
   245a, 255b/c and 259a/b to train and check ascent predictions.
 
+  [#333](https://github.com/DenisSergeevitch/whales2human/pull/333) uses the 3S team's baseline mask, `ind`, `datetime`,
+  `depth_first`, `BUZZ_pres` and pitch-derived `fluken` for two-minute
+  forecasts. Use 255b/c/d together, 254a as a simultaneous comparison,
+  and 241a/b, 243a, 244a, 245a, 248b, 250a and 259a/b for prior
+  movement and buzz odds. Count `UPAS_2h`, `TS` and `NS` flags for
+  background context only. Credit Wensveen et al. for processing and
+  the Table 1 sensor warning. Publish derived scores and row locators.
+
 ## S174G Gulf trio
 
 - **Ann E. Jochens and Douglas C. Biggs** (eds., 2003), [Sperm Whale
@@ -598,6 +607,11 @@ SHA-256 `204ab773f3a29f212563e7c801afc54b4640a433c03f39f147d762a3b3a0ec07`.
 Use Table 3.1 note 1 and Figures 3.8 and 3.9 for device-to-whale
 assignment in experiments 4 and 5. Credit the field team for deployment
 records. No separate reuse license assumed. Link only.
+
+[#333](https://github.com/DenisSergeevitch/whales2human/pull/333) also uses Table 3.1, pp. 25, 54–55 and 88 and Figures
+3.11–3.12 to distinguish 254a from the 255 trio, check paired devices,
+compare experiment timing and inspect ambiguities in the deployment
+labels. No tracks or positions reproduced.
 
 ## S185B Bahamas tracks
 
