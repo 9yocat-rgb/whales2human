@@ -54,3 +54,37 @@ detections separately. A positive timing margin cannot show hearing.
 The first `phase.py` run stopped before comparison on unassigned
 `NA` rows in `btab`. Skip and count rows with all named fields
 missing. No change to eligibility or the predicted remainder.
+
+## After the non-test clock check, before any forecast scores
+
+[Phase check](https://github.com/9yocat-rgb/whales2human/commit/620e207c2d7c6e18e4695d6857eb7ed4c1842aa0)
+with [parser fix](https://github.com/9yocat-rgb/whales2human/commit/53fab17)
+on 21 additional tags gave 1,925/1,933 versus 211/1,933 rotated.
+The exact width formula failed. Seven predicted widths exceeded the
+observed width by precisely 500 ms. For sw10_150a_103, 7.83250000000044 s
+and 0.342499999998836 s round in opposite directions. The original
+ten-second diagnostic caught 4/8 with 133 false alarms vs 0/8 with
+123 rotated. 886 durations were off the assumed tenth-second grid.
+
+Keep those scores. Check the physical grid using **unrounded**
+differences. Require just an unambiguous exact first-bin start
+and width, including marks without a second full bin. Count any
+remainder more than one microsecond from a multiple of half a
+second in (duration + .010 s − width) as a miss. Test on the four
+still-reserved tags alongside the frozen formula. Rotate as before.
+Count the 9.9 s implication separately for tenth-grid durations.
+Measure how often the first full half-second rate after the partial
+bin differs from the rate in a fixed [0,.5) window on the seven
+paired tags, directly from the individual detection times. Check
+the released count too. These checks cannot attribute a behavioral
+result to the binning choice.
+
+For the forecast, audit whether any ostensibly active B has its
+last detection before five seconds, as a diagnostic only. Use only
+data through the decision in the features, including fixed click
+windows. Omit the latest donor if its history is invalid and abstain
+on that B. No skipping back to older valid histories.
+
+The initial synthetic example for a 600 s lead started the caller
+before joint coverage. The eligibility check correctly rejected it.
+Moved the invented start later to test the lag in isolation.
