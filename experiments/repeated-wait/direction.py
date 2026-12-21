@@ -1,5 +1,6 @@
 """Check the annotated run on the other three hydrophones of each buoy."""
 import argparse
+import csv
 from collections import defaultdict
 import hashlib
 from pathlib import Path
@@ -39,6 +40,23 @@ def recordings(root, local):
         yield b, data
 
 
+def echo_test(t, mark):
+    """First-to-fourth span if the paths carry the same four emissions."""
+    for required in (True, False):
+        spans = []
+        for x, mask in zip((t[:8], t[8:]), (mark[:8], mark[8:])):
+            spans.append([v-x[i] for i, v in enumerate(x[3:])
+                          if not required or all(mask[i:i+4])])
+        # Each span has 20 ms endpoint uncertainty. Even if both emitter
+        # and receiver move at 15 m/s, the ratio is bounded by (1415/1385)^2.
+        excess = [(max(a, b)-2000)*1385**2 - (min(a, b)+2000)*1415**2
+                  for a in spans[0] for b in spans[1]]
+        print("marked" if required else "all", "spans ms",
+              *[(min(p)/100, max(p)/100) for p in spans], "excluded",
+              sum(v > 0 for v in excess), "of", len(excess),
+              "min excess ms", round(min(excess)/1385**2/100, 3))
+
+
 def inspect(root, log, local):
     files, rows = audit["read_log"](log)
     clip, = [name for name in files if name.endswith(".wav")]
@@ -50,6 +68,12 @@ def inspect(root, log, local):
         paths[b].update(marks[4:])
     a, b = [sorted(paths[k]) for k in sorted(paths)]
     assert len(a) == 8 and len(b) == 7
+    labels = root/"annotated_no_orca_clicks.csv"
+    audit["check"](labels)
+    with labels.open(encoding="utf-8-sig") as src:
+        spans = [(float(r["onset"]), float(r["offset"])) for r in csv.DictReader(src)
+                 if r["species"] == "sperm whale" and r["channelIndex"] == "1"]
+    mark = [any(s-.002 <= p[0]/50000 <= e+.002 for s, e in spans) for p in a+b]
     # S87M starts at 1325.14030 s, downloaded S09 slice at 1573 s.
     origin = 24785970
     sos = signal.butter(4, [4000, 20000], "band", fs=100000, output="sos")
@@ -67,6 +91,12 @@ def inspect(root, log, local):
         if abs(offset) > 1 or score.max() < .95:
             continue
         times = [2*p[i]-origin+offset for p in a+b]
+        print("assigned")
+        echo_test(times, mark)
+        power = np.convolve(raw[3]**2, np.ones(50), "same")
+        centered = [t-200+np.argmax(power[t-200:t+201]) for t in times]
+        print("Top recentered, max change us", max(abs(x-y) for x, y in zip(times, centered))*10)
+        echo_test(centered, mark)
         lag, ok = np.array([[delay(raw[3], y, t) for y in raw[:3]] for t in times]).transpose(2, 0, 1)
         sep = abs(np.median(lag[:8], axis=0)-np.median(lag[8:], axis=0))
         spread = np.maximum(np.ptp(lag[:8], axis=0), np.ptp(lag[8:], axis=0))

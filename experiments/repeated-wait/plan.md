@@ -323,3 +323,26 @@ timing loss robust to peak jitter, conditional on the assignment.
 It cannot test the identity, the direct path, or whether the
 detector would still have selected the marks. Do not select
 survey dates, tune the rule or change the verdict from this check.
+
+### Can one sequence arrive along two paths?
+
+The marked example where B's previous interval was 703.46 ms
+and the next one 701.92 ms with a 795.36 ms alternative survives
+the timing check. The local direction result still leaves an echo
+as a rival. I have seen both trains and their different periods.
+This is a **post hoc** physical check confined to that run. It
+does not identify the sources or change any score.
+
+Take all pairs of consecutive four-mark windows, allowing any
+index offset between trains. Count the windows with all reference
+marks in S87M task 1 and repeat with the one unmarked click included.
+Could they be the same four emissions via two continuous paths
+through a static medium, with no missed, added or switched arrivals?
+Check first-to-fourth elapsed time at each of the three receivers.
+Use fixed sound speed 1,400 m/s and allow **both** emitter and
+receiver to move at up to 15 m/s, plus ±10 ms error per timestamp.
+These are conditional stress assumptions. Require a contradiction
+on every receiver for every window pairing before excluding this
+copy model. Switching reflections or intermittent detection can
+break its assumptions. Recalculate spans from the original S09 Top
+waveforms as well as the assigned marks.
