@@ -3,6 +3,7 @@ import argparse
 import csv
 from collections import defaultdict
 import hashlib
+from itertools import combinations
 from pathlib import Path
 from runpy import run_path
 
@@ -52,9 +53,23 @@ def echo_test(t, mark):
         excess = [(max(a, b)-2000)*1385**2 - (min(a, b)+2000)*1415**2
                   for a in spans[0] for b in spans[1]]
         print("marked" if required else "all", "spans ms",
-              *[(min(p)/100, max(p)/100) for p in spans], "excluded",
+              *[(int(min(p))/100, int(max(p))/100) for p in spans], "excluded",
               sum(v > 0 for v in excess), "of", len(excess),
               "min excess ms", round(min(excess)/1385**2/100, 3))
+        # Challenge with missed marks on either train. Test all pairs of
+        # emission indices, even when both sequences have gaps.
+        limits = []
+        for n in (2, 3, 4):
+            banks = []
+            for series, mask in zip((t[:8], t[8:]), (mark[:8], mark[8:])):
+                allowed = [x for x, ok in zip(series, mask) if ok or not required]
+                banks.append([[v-u for u, v in combinations(c, 2)]
+                              for c in combinations(allowed, n)])
+            x, y = np.array(banks[0])[:, None, :], np.array(banks[1])[None, :, :]
+            possible = ((np.maximum(x, y)-2000)*1385**2 <=
+                        (np.minimum(x, y)+2000)*1415**2).all(axis=2)
+            limits.append((int(possible.sum()), possible.size))
+        print("skips allowed, surviving/total at 2, 3, 4", limits)
 
 
 def inspect(root, log, local):

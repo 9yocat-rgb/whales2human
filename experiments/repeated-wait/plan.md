@@ -346,3 +346,23 @@ on every receiver for every window pairing before excluding this
 copy model. Switching reflections or intermittent detection can
 break its assumptions. Recalculate spans from the original S09 Top
 waveforms as well as the assigned marks.
+
+### Challenge the no-miss assumption
+
+All 15 contiguous marked window pairings, and all 20 including
+the unmarked arrival, contradicted that echo model on each
+receiver. The smallest excess beyond the motion and timing allowance
+was 26.498 ms. On the full-rate S09 Top waveforms I reselected the
+largest 50-sample energy in ±2 ms. No peak moved by more than
+10 μs. The same exclusions remained.
+
+Could skipped detections rescue it? On these **same** marks,
+also post hoc, allow arbitrary omissions from both trains.
+Test every order-preserving match of four marks from each (1,050
+marked pairings, 2,450 overall). Check all six elapsed times in
+each pairing with the same error and speed bounds. Count an
+exclusion only when at least one span contradicts common emissions.
+Test each receiver separately. Even one surviving pairing leaves
+that receiver inconclusive for this stronger test. Report survivors
+for two and three marks too. These counts describe possible
+assignments. They have no sampling-probability interpretation.
