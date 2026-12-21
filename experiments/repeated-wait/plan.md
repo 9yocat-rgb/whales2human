@@ -297,3 +297,29 @@ orders, and delays inconsistent with one moving direct source.
 Check whether the gain changes for clocks
 within 10% period disagreement as already planned. Use all negative
 and unclear outcomes. Stop sampling after this survey.
+
+### Timing stress after the first transfer, before the survey
+
+On the original grid seven returns on four dates scored. Mean
+absolute error was 41.282 ms for B's last gap vs 179.553 for
+repeating the wait. Only one win. Zero dates reached ten scores.
+Gain bounds including five unknowns reach +7.968 ms. The grid
+is **inconclusive**. The pre-specified local check passed on zero
+of three buoys (41, 39, 44 usable lags of 45, median path contrasts
+at most 30, 40, 30 μs). No additional identities follow.
+
+For a **post hoc** audit of individual comparisons, conditional on
+the selected peaks, put independent ±10 ms errors on each of the
+five times. This is intentionally larger than the array timing
+errors discussed in #70. Let O = 2b0 − b−1, W = a1 + b0 − a0,
+R = return. The sign of the saving is the sign of
+(W − O)(2R − W − O). The factors can move by at most 40 and
+80 ms respectively. Require both margins strictly and the same
+winner at all three sensors. Also require the four adjacent
+observations to stay in order and the three deadlines R, O, W
+to remain strictly after a1 + 250 ms on each local timeline.
+Keep the reference forecast unchanged. This check can show a
+timing loss robust to peak jitter, conditional on the assignment.
+It cannot test the identity, the direct path, or whether the
+detector would still have selected the marks. Do not select
+survey dates, tune the rule or change the verdict from this check.

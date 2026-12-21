@@ -155,7 +155,7 @@ def read_log(log):
 def recount(root, log):
     files, rows = read_log(log)
     assert files, "Expected the text output of analyze.py --details"
-    dates = []
+    dates = defaultdict(list)
     for name, (counts, expected) in files.items():
         ch, length = detect(root/name)
         assert list(map(len, ch)) == counts, (name, list(map(len, ch)), counts)
@@ -163,6 +163,13 @@ def recount(root, log):
         for k in ("triples", "four", "regular"):
             assert stats[k] == expected[k], (name, k, stats[k], expected[k])
         assert len(cases) == expected["prefix"] and cases == rows[name], name
+        # Reconstruct each decision from peaks fully available at issue.
+        # Reserve 20 ms for local maxima and 12 samples for the RMS.
+        for _, *chosen, _candidate in cases:
+            last = chosen[5][0]+12500-1012
+            prefix = [c[:bisect_right(c, last)] for c in ch]
+            _, visible = rebuild(prefix, length, name.endswith(".wav"))
+            assert any(row[1:-1] == tuple(chosen) for row in visible), (name, last)
         errors = []
         for status, *marks in cases:
             if status == "scored":
@@ -174,12 +181,19 @@ def recount(root, log):
         if errors:
             day = list(map(mean, zip(*errors)))
             print(*day)
-            if name.endswith("--22-00-00.flac") and name[:10] not in ("2023-12-19", "2023-12-21"):
-                dates.append(day)
+            if name[:10] not in ("2023-12-19", "2023-12-21"):
+                dates[name[:10]].extend(errors)
         else:
             print()
-    if dates:
-        print("transfer MAE", len(dates), *map(mean, zip(*dates)))
+    # Report the two held-out samples separately even from a combined log.
+    survey = {"2023-12-18", "2023-12-22", "2023-12-29", "2024-01-02", "2024-01-04", "2024-01-11"}
+    for label, days in [("transfer", sorted(dates.keys()-survey)),
+                        ("survey", sorted(dates.keys() & survey))]:
+        averages = [list(map(mean, zip(*dates[d]))) for d in days]
+        if days:
+            print(label, "scores", sum(len(dates[d]) for d in days), "dates", len(days),
+                  "with >=10", sum(len(dates[d]) >= 10 for d in days),
+                  "MAE", *map(mean, zip(*averages)))
 
 
 if __name__ == "__main__":

@@ -30,6 +30,19 @@ def transfer():
             yield day + "--22-00-00.flac"
 
 
+def survey():
+    """Full ten-minute files in the survey intervals listed in plan.md."""
+    for day, h, m, n in [
+        ("2023-12-18", 10, 20, 3), ("2023-12-22", 10, 20, 2),
+        ("2023-12-29", 17, 20, 10), ("2024-01-02", 18, 20, 6),
+        ("2024-01-04", 17, 40, 6), ("2024-01-04", 19, 30, 3),
+        ("2024-01-04", 21, 0, 5), ("2024-01-11", 8, 10, 26),
+    ]:
+        for i in range(n):
+            hh, mm = divmod(60*h+m+10*i, 60)
+            yield f"{day}--{hh:02}-{mm:02}-00.flac"
+
+
 def verify(path, hashes):
     with path.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != hashes[path.name]:
@@ -195,6 +208,10 @@ class Call:
     hidden: tuple = ()
 
     @property
+    def day(self):
+        return self.file[:10]
+
+    @property
     def issue(self):
         return self.a[-1][0]+LAG
 
@@ -216,6 +233,18 @@ class Call:
         # emission gap T lie in (1 +/- v/c)T. Allow 10 ms error per gap.
         return any((max(g)-10*MS)*1385 > (min(g)+10*MS)*1415
                    for g in self.links()[:3])
+
+    def stable(self, delta=10*MS):
+        """Winner unchanged under independent timing errors, fixing the assignment."""
+        winners = set()
+        for u, v, b, a, r in zip(self.b[-2], self.a[-2], self.b[-1], self.a[-1], self.target):
+            own, wait = 2*b-u, a+b-v
+            if (min(v-u, b-v, a-b, r-a) <= 2*delta or b+2*RATE-r < 2*delta
+                    or min(r-a, b-v) <= LAG+2*delta or own-a <= LAG+4*delta
+                    or abs(wait-own) <= 4*delta or abs(2*r-wait-own) <= 8*delta):
+                return False
+            winners.add(abs(own-r) < abs(wait-r))
+        return len(winners) == 1
 
     def observed(self):
         return self.target[0]-self.b[-1][0]
@@ -313,8 +342,8 @@ def summary(label, calls):
         return
     f, y, err = table(calls)
     gain = err[:, 0]-err[:, 1]
-    groups = sorted({c.file for c in calls})
-    days = [[i for i, c in enumerate(calls) if c.file == file] for file in groups]
+    groups = sorted({c.day for c in calls})
+    days = [[i for i, c in enumerate(calls) if c.day == d] for d in groups]
     avg = np.mean([err[ix].mean(0) for ix in days], axis=0)
     print(label, len(calls), "dates", len(days), "W/T/L", sum(gain > 0),
           sum(gain == 0), sum(gain < 0), "MAE", *(f"{v:.4f}" for v in avg),
@@ -331,11 +360,11 @@ def uncertainty(calls):
     days = []
     null = np.zeros(999)
     mixed = 0
-    for file in sorted({c.file for c in calls}):
-        day = [i for i, c in enumerate(calls) if c.file == file]
+    for d in sorted({c.day for c in calls}):
+        day = [i for i, c in enumerate(calls) if c.day == d]
         idx = defaultdict(list)
-        for i in sorted(day, key=lambda j: calls[j].issue):
-            idx[calls[i].a[-1][0]//(60*RATE)].append(i)
+        for i in sorted(day, key=lambda j: (calls[j].file, calls[j].issue)):
+            idx[calls[i].file, calls[i].a[-1][0]//(60*RATE)].append(i)
         days.append(change[day].mean())
         for rows in idx.values():
             lag = f[rows, 1]
@@ -357,7 +386,8 @@ def uncertainty(calls):
     # Convex error is piecewise linear. Check both ends and all its kinks.
     slopes = f[:, 1]-f[:, 0]
     ratios = (y-f[:, 0])[slopes != 0]/slopes[slopes != 0]
-    weights = np.array([1/sum(v.file == c.file for v in calls) for c in calls])/len(days)
+    counts = Counter(c.day for c in calls)
+    weights = np.array([1/counts[c.day] for c in calls])/len(days)
     m_from_own = err[:, 0]@weights
 
     def saving(w):
@@ -371,7 +401,7 @@ def uncertainty(calls):
         retained = defaultdict(list)
         for c, g in zip(calls, change):
             if key[0] != c.file or key[1] not in c.roots:
-                retained[c.file].append(g)
+                retained[c.day].append(g)
         if retained:
             impacts.append(np.mean([np.mean(row) for row in retained.values()]))
     if impacts:
@@ -398,6 +428,16 @@ def report(label, calls):
             disjoint.append(c)
             end[c.file] = c.target[0]
     summary("disjoint", disjoint)
+    summary("stable within 10 ms", [c for c in calls if c.stable()])
+    pairs = {}
+    for c in sorted(calls, key=lambda v: (v.file, v.issue)):
+        pairs.setdefault((c.file, frozenset(c.roots)), c)
+    summary("first per pair", list(pairs.values()))
+
+    def supported(c):
+        return (c.clean and not c.hidden[0] and min(map(min, c.links())) > 10*MS
+                and min(c.target) > c.issue)
+
     for name, check in [
         ("ordered", lambda c: min(map(min, c.links())) > 10*MS),
         ("both waits in order", lambda c: min(map(min, c.links()[1::2])) > 10*MS),
@@ -406,12 +446,12 @@ def report(label, calls):
         ("clean", lambda c: c.clean),
         ("no hidden", lambda c: not c.hidden[0]),
         ("not doubled", lambda c: abs(5*c.observed()-10*median(gaps(c.b))) > median(gaps(c.b))),
-        ("clean ordered", lambda c: c.clean and not c.hidden[0]
-         and min(map(min, c.links())) > 10*MS and min(c.target) > c.issue),
+        ("clean ordered", supported),
     ]:
         summary(name, [c for c in calls if check(c)])
     if calls[0].file != CLIP:
         summary("one-source speed excluded", [c for c in calls if c.split()])
+        summary("clean ordered split", [c for c in calls if supported(c) and c.split()])
 
 
 def details(c):
@@ -435,8 +475,9 @@ def species(root, hashes, history, calls):
         print(name, "boxes, end hits, ends, full histories", len(boxes),
               sum(hit(h[-1][0]) for h in history), len(history),
               sum(all(hit(p[0]) for p in h) for h in history))
-        summary("all nine marked", [c for c in calls
-                if all(hit(p[0]) for p in c.a+c.b+(c.target,))])
+        marked = [c for c in calls if all(hit(p[0]) for p in c.a+c.b+(c.target,))]
+        summary("all nine marked", marked)
+        summary("marked and stable", [c for c in marked if c.stable()])
 
 
 def study(root, hashes, file, verbose):
@@ -473,7 +514,12 @@ def run(root, files, hashes, label, verbose):
         a, b = study(root, hashes, file, verbose)
         cases.extend(a)
         loose.extend(b)
-    report(label, [c for c in cases if c.result == "scored"])
+    scored = [c for c in cases if c.result == "scored"]
+    by_day = Counter(c.day for c in scored)
+    for d in sorted({c.day for c in cases}):
+        summary(d, [c for c in scored if c.day == d])
+    print("days with >=10 scores", sum(n >= 10 for n in by_day.values()))
+    report(label, scored)
     summary("allow copies", loose)
     # Reverse triangle inequality, without treating missing recordings as silence.
     bounds = defaultdict(list)
@@ -481,12 +527,41 @@ def run(root, files, hashes, label, verbose):
         own, wait = c.forecasts()[:2]
         if c.result == "scored":
             gain = abs(c.observed()-own)-abs(c.observed()-wait)
-            bounds[c.file].append([gain, gain])
+            bounds[c.day].append([gain, gain])
         elif c.result != "early":
-            bounds[c.file].append([-abs(own-wait), abs(own-wait)])
+            bounds[c.day].append([-abs(own-wait), abs(own-wait)])
     if bounds:
         ends = np.mean([np.mean(v, axis=0) for v in bounds.values()], axis=0)/MS
         print("all unresolved, dates, gain bounds", len(bounds), np.round(ends, 4))
+
+
+def screen(root, hashes):
+    """Recount the settings tried on development histories without scoring."""
+    for name in (*DEVELOP, CHECK, CLIP):
+        verify(root/name, hashes)
+        x = pressure(root/name)
+        limits = BUOY if name == CLIP else BOTTOM
+        print(name, "radius / gate / tolerance (ms) / regular / prefixes / end hits")
+        boxes = []
+        if name == CLIP:
+            verify(root/MARKS[0], hashes)
+            with (root/MARKS[0]).open(encoding="utf-8-sig") as src:
+                boxes = [(float(r["onset"])*RATE-100, float(r["offset"])*RATE+100)
+                         for r in csv.DictReader(src) if r["species"] == "sperm whale"]
+        for radius in (10, 20):
+            wide = [maxima(y, radius) for y in x]
+            narrow = [screened(y, p) for y, p in zip(x, wide)]
+            for gate, channels in enumerate((wide, narrow)):
+                for tol in (2, 1):
+                    count = Counter()
+                    ends, _, _, banned = paths(channels, limits, count, tol*MS)
+                    # Original pilot did not reserve a follow-up margin at the end.
+                    n = sum(1 for _ in prefixes(ends, banned, x.shape[1]+3*RATE, count))
+                    tagged = sum(any(a <= p[0] <= b for a, b in boxes)
+                                 for p, h in ends.items()
+                                 if steady(h) and not unclear(h, banned, p[0]))
+                    print(radius, gate, tol, count["regular"], n, tagged if boxes else "-")
+        del x
 
 
 def self_test():
@@ -510,19 +585,24 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--phase", choices=("development", "transfer", "all"), default="all")
+    choices = ("development", "transfer", "survey", "screen", "all")
+    parser.add_argument("--phase", choices=choices, default="all")
     parser.add_argument("--details", action="store_true")
     args = parser.parse_args()
     self_test()
     hashes = {name: h for h, name in (line.split() for line in
               Path(__file__).with_name("inputs.sha256").read_text().splitlines())}
+    if args.phase == "screen":
+        return screen(args.root, hashes)
     print("MAE in ms, B last / repeated wait / B median / shared / A previous")
-    if args.phase != "transfer":
+    if args.phase in ("all", "development"):
         run(args.root, DEVELOP, hashes, "development", args.details)
         run(args.root, [CHECK], hashes, "bottom check", args.details)
         run(args.root, [CLIP], hashes, "buoy check", args.details)
-    if args.phase != "development":
+    if args.phase in ("all", "transfer"):
         run(args.root, transfer(), hashes, "transfer", args.details)
+    if args.phase in ("all", "survey"):
+        run(args.root, survey(), hashes, "survey", args.details)
 
 
 if __name__ == "__main__":
